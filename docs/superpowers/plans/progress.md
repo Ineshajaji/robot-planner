@@ -8,11 +8,11 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 `- [!]` audit raised an issue, with one line naming it.
 
 ## plan1.md
-- [ ] config.json with every configured value
-- [ ] world.py: grid, cell geometry, obstacle occupancy
-- [ ] world.py: grid / Cartesian / polar conversion about the bottom-left corner
-- [ ] tests/test_world.py
-- [ ] requirements.txt: declare any package this plan imports
+- [x] config.json with every configured value
+- [x] world.py: grid, cell geometry, obstacle occupancy
+- [x] world.py: grid / Cartesian / polar conversion about the bottom-left corner
+- [x] tests/test_world.py
+- [x] requirements.txt: declare any package this plan imports
 
 ## plan2.md
 - [ ] planner.py: line-of-sight test between two cells
