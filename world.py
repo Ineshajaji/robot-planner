@@ -33,10 +33,10 @@ class World:
         # min_col = int(center_col - obs_cols / 2.0)
         # max_col = int(center_col + obs_cols / 2.0)
         
-        self.obs_min_col = int(center_col - obs_cols / 2.0)
-        self.obs_max_col = int(center_col + obs_cols / 2.0)
-        self.obs_min_row = int(center_row - obs_rows / 2.0)
-        self.obs_max_row = int(center_row + obs_rows / 2.0)
+        self.obs_min_col = math.ceil(center_col - obs_cols / 2.0)
+        self.obs_max_col = math.floor(center_col + obs_cols / 2.0)
+        self.obs_min_row = math.ceil(center_row - obs_rows / 2.0)
+        self.obs_max_row = math.floor(center_row + obs_rows / 2.0)
 
     def is_obstacle(self, col, row):
         """
