@@ -47,6 +47,7 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] audit: improve test_trajectory_collision_bulge to verify arc bulge vs straight line
 - [x] audit: add test for zero total length in allocate_times
 - [x] tests - suite passing
+- [!] tests - suite still failing (exit 1) after the fix loop
 ## plan5.md
 - [x] render_map.py: grid, obstacle, planned path, travelled trail
 - [x] render_map.py: robot triangle oriented along motion, r/angle readout
