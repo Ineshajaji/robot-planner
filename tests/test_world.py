@@ -101,6 +101,15 @@ class TestWorld(unittest.TestCase):
         with self.assertRaises(KeyError) as context:
             world.World(bad_config)
         self.assertIn("grid", str(context.exception))
+        
+        # Create a config missing obstacle bounds
+        bad_config_obs = {
+            "grid": {"cols": 64, "rows": 64, "cell_size": 1.0},
+            "obstacle": {"center_cols": 3, "center_rows": 3}
+        }
+        with self.assertRaises(KeyError) as context:
+            world.World(bad_config_obs)
+        self.assertIn("obstacle.min_col", str(context.exception))
 
 if __name__ == '__main__':
     unittest.main()

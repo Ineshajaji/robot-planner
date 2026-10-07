@@ -6,7 +6,11 @@
   },
   "obstacle": {
     "center_cols": 3,
-    "center_rows": 3
+    "center_rows": 3,
+    "min_col": 31,
+    "max_col": 33,
+    "min_row": 31,
+    "max_row": 33
   },
   "start": {
     "cell": [1, 1]
