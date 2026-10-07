@@ -22,7 +22,8 @@ class TestPlanner(unittest.TestCase):
         small_config = {
             "grid": {"cols": 10, "rows": 10, "cell_size": 1.0},
             "obstacle": {"min_col": 100, "max_col": 100, "min_row": 100, "max_row": 100}, # Obstacle out of bounds
-            "arc": {"samples_per_segment": 64}
+            "arc": {"samples_per_segment": 64},
+            "planner": {"los_samples": 100}
         }
         small_world = World(small_config)
         start = (0, 0)
@@ -77,7 +78,8 @@ class TestPlanner(unittest.TestCase):
         small_config = {
             "grid": {"cols": 10, "rows": 10, "cell_size": 1.0},
             "obstacle": {"min_col": 100, "max_col": 100, "min_row": 100, "max_row": 100},
-            "arc": {"samples_per_segment": 64}
+            "arc": {"samples_per_segment": 64},
+            "planner": {"los_samples": 100}
         }
         small_world = World(small_config)
         start = (0, 0)
@@ -105,7 +107,8 @@ class TestPlanner(unittest.TestCase):
             },
             "start": {"cell": [0, 0]},
             "goal": {"cell": [4, 4]},
-            "arc": {"samples_per_segment": 10}
+            "arc": {"samples_per_segment": 10},
+            "planner": {"los_samples": 10}
         }
         world = World(config)
         
@@ -122,7 +125,8 @@ class TestPlanner(unittest.TestCase):
             },
             "start": {"cell": [0, 0]},
             "goal": {"cell": [4, 4]},
-            "arc": {"samples_per_segment": 10}
+            "arc": {"samples_per_segment": 10},
+            "planner": {"los_samples": 10}
         }
         world_wall = World(config_wall)
         

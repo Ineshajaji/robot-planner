@@ -27,14 +27,12 @@ def line_of_sight(world, a, b):
         raise ValueError(f"Cell {b} is outside grid bounds")
         
     # Get sampling density from config
-    # The plan says "using the sampling density from config.json"
-    # config.json has "arc": { "samples_per_segment": 64 }
-    # We will use this value for line of sight sampling as well, as it's the only sampling density provided.
-    if 'arc' not in world.config:
-        raise KeyError("Missing config key: arc")
-    if 'samples_per_segment' not in world.config['arc']:
-        raise KeyError("Missing config key: arc.samples_per_segment")
-    samples = world.config['arc']['samples_per_segment']
+    # Use planner.los_samples for line of sight sampling density
+    if 'planner' not in world.config:
+        raise KeyError("Missing config key: planner")
+    if 'los_samples' not in world.config['planner']:
+        raise KeyError("Missing config key: planner.los_samples")
+    samples = world.config['planner']['los_samples']
     
     # If start and goal are the same, line of sight is trivially true (unless it's an obstacle, but that's checked elsewhere)
     if a == b:

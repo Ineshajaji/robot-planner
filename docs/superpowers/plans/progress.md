@@ -25,7 +25,7 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] tests/test_planner.py
 - [x] requirements.txt: declare any package this plan imports (no new third-party packages needed)
 - [x] tests pass
-- [!] the writer left steps unticked in this section
+- [x] audit: decouple line-of-sight sampling from arc configuration
 
 ## plan3.md
 - [x] trajectory.py: trapezoidal profile, value and derivative at time t

@@ -26,6 +26,9 @@
   "arc": {
     "samples_per_segment": 64
   },
+  "planner": {
+    "los_samples": 100
+  },
   "colors": {
     "path": "green",
     "trail": "red",
