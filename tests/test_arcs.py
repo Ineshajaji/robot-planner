@@ -57,9 +57,9 @@ class TestArcs(unittest.TestCase):
             self.assertGreater(trajectory[i]['t'], trajectory[i-1]['t'])
 
     def test_trajectory_collision_bulge(self):
-        # Verify that an arc which bulges into the obstacle is detected.
-        # We use (1, 1) to (62, 62). Both the straight line and the polar arc
-        # intersect the central obstacle. This ensures verify_arc correctly
+        # Verify that an arc which passes through the obstacle is detected.
+        # We use (1, 1) to (62, 62). The straight line and the polar arc
+        # both intersect the central obstacle. This ensures verify_arc correctly
         # identifies collisions on the sampled arc.
         
         waypoints = [(1, 1), (62, 62)]
