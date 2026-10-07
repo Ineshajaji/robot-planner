@@ -17,10 +17,13 @@ class MapView:
         self.config = config
         
         # Extract config values
-        self.grid_size = config['grid']['size']
+        self.grid_cols = config['grid']['cols']
+        self.grid_rows = config['grid']['rows']
         self.cell_size = config['grid']['cell_size']
-        self.obstacle_size = config['obstacle']['size']
-        self.obstacle_center = config['obstacle']['center']
+        self.obstacle_min_col = config['obstacle']['min_col']
+        self.obstacle_max_col = config['obstacle']['max_col']
+        self.obstacle_min_row = config['obstacle']['min_row']
+        self.obstacle_max_row = config['obstacle']['max_row']
         self.colors = config['colors']
         
         self._draw_grid()
@@ -43,31 +46,30 @@ class MapView:
 
     def _draw_grid(self):
         """Draws grid lines."""
-        size = self.grid_size * self.cell_size
-        for i in range(self.grid_size + 1):
+        width = self.grid_cols * self.cell_size
+        height = self.grid_rows * self.cell_size
+        for i in range(self.grid_cols + 1):
             x = i * self.cell_size
             self.ax.axvline(x, color='lightgray', linewidth=0.5)
-            self.ax.axhline(x, color='lightgray', linewidth=0.5)
-        self.ax.set_xlim(0, size)
-        self.ax.set_ylim(0, size)
+        for i in range(self.grid_rows + 1):
+            y = i * self.cell_size
+            self.ax.axhline(y, color='lightgray', linewidth=0.5)
+        self.ax.set_xlim(0, width)
+        self.ax.set_ylim(0, height)
 
     def _draw_obstacle(self):
         """Draws the obstacle as a filled black rectangle."""
-        # Calculate obstacle bounds based on center and size in cells
-        # World handles the exact geometry, but we need the rectangle for rendering
-        # Assuming obstacle is centered at obstacle_center (col, row)
-        # and has size obstacle_size x obstacle_size
-        c_col, c_row = self.obstacle_center
-        size = self.obstacle_size
+        # Calculate obstacle bounds from config
+        # min_col, max_col, min_row, max_row are inclusive cell indices
+        x_min = self.obstacle_min_col * self.cell_size
+        x_max = (self.obstacle_max_col + 1) * self.cell_size
+        y_min = self.obstacle_min_row * self.cell_size
+        y_max = (self.obstacle_max_row + 1) * self.cell_size
         
-        # Center of the center cell
-        cx = (c_col + 0.5) * self.cell_size
-        cy = (c_row + 0.5) * self.cell_size
+        width = x_max - x_min
+        height = y_max - y_min
         
-        # Half-width/height
-        half_w = (size / 2.0) * self.cell_size
-        
-        rect = plt.Rectangle((cx - half_w, cy - half_w), 2*half_w, 2*half_w, 
+        rect = plt.Rectangle((x_min, y_min), width, height, 
                              facecolor=self.colors['obstacle'], edgecolor='none')
         self.ax.add_patch(rect)
 
