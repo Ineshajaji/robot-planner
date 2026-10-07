@@ -49,11 +49,11 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] audit: add test for zero total length in allocate_times
 - [!] tests - suite still failing (exit 1) after the fix loop
 ## plan5.md
-- [ ] render_map.py: grid, obstacle, planned path, travelled trail
-- [ ] render_map.py: robot triangle oriented along motion, r/angle readout
-- [ ] render_map.py: resize keeps content fitted and the grid square
-- [ ] tests/test_render_map.py
-- [ ] requirements.txt: declare any package this plan imports
+- [x] render_map.py: grid, obstacle, planned path, travelled trail
+- [x] render_map.py: robot triangle oriented along motion, r/angle readout
+- [x] render_map.py: resize keeps content fitted and the grid square
+- [x] tests/test_render_map.py
+- [x] requirements.txt: declare any package this plan imports
 
 ## plan6.md
 - [ ] render_velocity.py: rdot, angledot and Cartesian speed against time
