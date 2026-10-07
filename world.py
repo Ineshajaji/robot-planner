@@ -14,6 +14,20 @@ class World:
 
     def __init__(self, config):
         self.config = config
+        
+        # Validate required config keys explicitly (Rule R3)
+        required_keys = [
+            ('grid', 'cols'),
+            ('grid', 'rows'),
+            ('grid', 'cell_size'),
+            ('obstacle', 'center_cols'),
+            ('obstacle', 'center_rows'),
+        ]
+        
+        for section, key in required_keys:
+            if section not in config or key not in config.get(section, {}):
+                raise KeyError(f"Missing required configuration key: {section}.{key}")
+
         self.cols = config['grid']['cols']
         self.rows = config['grid']['rows']
         self.cell_size = config['grid']['cell_size']
