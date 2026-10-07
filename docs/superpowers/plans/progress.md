@@ -70,7 +70,7 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - planner.py:35-38: Line-of-sight sampling uses arc.samples_per_segment from config. This couples the planner to arc configuration; it should have its own sampling density in config.json.
 - [!] audit - the reviewer wrote no report, so this plan is NOT audited
 ## plan7.md
-- [ ] app.py: the four controls and the elapsed-time display
-- [ ] app.py: animation loop advancing simulated time and redrawing both axes
-- [ ] tests/test_app.py
-- [ ] requirements.txt: declare any package this plan imports
+- [x] app.py: the four controls and the elapsed-time display
+- [x] app.py: animation loop advancing simulated time and redrawing both axes
+- [x] tests/test_app.py
+- [x] requirements.txt: declare any package this plan imports
