@@ -35,6 +35,7 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] requirements.txt: declare any package this plan imports (no new third-party packages needed)
 - [x] tests pass
 - [!] audit - the reviewer wrote no report, so this plan is NOT audited
+- [!] tests - suite still failing (exit 1) after the fix loop
 
 ## plan4.md
 - [x] arcs.py: drive r and angle by their own trapezoids, sample the arc
