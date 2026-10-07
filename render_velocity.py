@@ -13,12 +13,17 @@ class VelocityView:
         self.ax = ax
         self.config = config
         
-        colors = config.get('colors', {})
-        self.color_rdot = colors.get('velocity_rdot', 'blue')
-        self.color_adot = colors.get('velocity_angle', 'orange')
-        self.color_speed = colors.get('velocity_speed', 'green')
+        if 'colors' not in config:
+            raise KeyError("Missing config key: colors")
+        colors = config['colors']
+        self.color_rdot = colors['velocity_rdot']
+        self.color_adot = colors['velocity_angle']
+        self.color_speed = colors['velocity_speed']
         
-        self.margin = config.get('display', {}).get('velocity_margin', 0.1)
+        if 'display' not in config:
+            raise KeyError("Missing config key: display")
+        display = config['display']
+        self.margin = display['velocity_margin']
 
         self.line_rdot, = ax.plot([], [], label=r'$dr/dt$ (cells/s)', color=self.color_rdot)
         self.line_adot, = ax.plot([], [], label=r'$d\theta/dt$ (rad/s)', color=self.color_adot)

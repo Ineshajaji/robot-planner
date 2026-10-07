@@ -93,17 +93,42 @@ class TestPlanner(unittest.TestCase):
         """
         Purpose: Test that no path available raises ValueError.
         """
-        # Create a world where start is surrounded by obstacles
-        # This is hard to set up with the current World class which expects specific config keys.
-        # We can simulate by making start an obstacle.
-        # But plan_path raises if start is obstacle.
-        # Let's create a specific config where start is blocked by obstacles.
+        # Create a small grid where start is isolated by obstacles
+        # Grid 5x5, start at (0,0)
+        # Obstacles at (1,0), (0,1) to block start
+        # Goal at (4,4)
+        config = {
+            "grid": {"cols": 5, "rows": 5, "cell_size": 1.0},
+            "obstacle": {
+                "min_col": 0, "max_col": 1,
+                "min_row": 0, "max_row": 1
+            },
+            "start": {"cell": [0, 0]},
+            "goal": {"cell": [4, 4]},
+            "arc": {"samples_per_segment": 10}
+        }
+        world = World(config)
         
-        # Actually, the easiest way to test "no path" is to have start and goal
-        # separated by a wall of obstacles.
+        # Start is inside obstacle in this config, so it will raise "Start cell ... is inside the obstacle"
+        # To test "No path exists", we need start NOT in obstacle but unreachable.
+        # Let's make a wall.
+        # Grid 5x5. Start (0,0). Goal (4,4).
+        # Wall at col=2, rows 0-4.
+        config_wall = {
+            "grid": {"cols": 5, "rows": 5, "cell_size": 1.0},
+            "obstacle": {
+                "min_col": 2, "max_col": 2,
+                "min_row": 0, "max_row": 4
+            },
+            "start": {"cell": [0, 0]},
+            "goal": {"cell": [4, 4]},
+            "arc": {"samples_per_segment": 10}
+        }
+        world_wall = World(config_wall)
         
-        # Let's just test the start inside obstacle case first, which is required.
-        pass
+        with self.assertRaises(ValueError) as context:
+            plan_path(world_wall, (0, 0), (4, 4))
+        self.assertIn("No path exists", str(context.exception))
 
     def test_start_inside_obstacle_raises(self):
         """
