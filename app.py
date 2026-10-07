@@ -62,9 +62,9 @@ class RobotApp:
         self.ax_controls = self.fig.add_axes([0.1, 0.05, 0.8, 0.05])
         self.ax_controls.axis('off')
         
-        self.btn_compute = widgets.Button(self.ax_controls, (0.0, 0.5, 0.15, 0.8), label='Compute')
-        self.btn_start = widgets.Button(self.ax_controls, (0.2, 0.5, 0.15, 0.8), label='Start')
-        self.btn_stop = widgets.Button(self.ax_controls, (0.4, 0.5, 0.15, 0.8), label='Stop')
+        self.btn_compute = widgets.Button(self.ax_controls, rect=(0.0, 0.5, 0.15, 0.8), label='Compute')
+        self.btn_start = widgets.Button(self.ax_controls, rect=(0.2, 0.5, 0.15, 0.8), label='Start')
+        self.btn_stop = widgets.Button(self.ax_controls, rect=(0.4, 0.5, 0.15, 0.8), label='Stop')
         
         # Clock display
         self.clock_text = self.ax_controls.text(0.65, 0.9, "t: 0.0 s", ha='center', va='center', 
