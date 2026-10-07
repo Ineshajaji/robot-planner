@@ -20,10 +20,10 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] audit: move obstacle center calculation to config.json per R0
 
 ## plan2.md
-- [ ] planner.py: line-of-sight test between two cells
-- [ ] planner.py: Theta* returning waypoints from start to goal
-- [ ] tests/test_planner.py
-- [ ] requirements.txt: declare any package this plan imports
+- [x] planner.py: line-of-sight test between two cells
+- [x] planner.py: Theta* returning waypoints from start to goal
+- [x] tests/test_planner.py
+- [x] requirements.txt: declare any package this plan imports (no new third-party packages needed)
 
 ## plan3.md
 - [ ] trajectory.py: trapezoidal profile, value and derivative at time t
