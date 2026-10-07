@@ -132,8 +132,11 @@ def build_trajectory(world, waypoints, total_time):
         
         arc = segment_arc(world, cell_a, cell_b, duration, samples_per_segment)
         
+        # Skip the first sample of subsequent segments to avoid duplicate time points
+        start_index = 1 if i > 0 else 0
+        
         # Adjust t to be absolute
-        for sample in arc:
+        for sample in arc[start_index:]:
             sample['t'] += current_t
             all_samples.append(sample)
             
