@@ -13,6 +13,7 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] world.py: grid / Cartesian / polar conversion about the bottom-left corner
 - [x] tests/test_world.py
 - [x] requirements.txt: declare any package this plan imports
+- [x] tests pass
 
 ## plan2.md
 - [ ] planner.py: line-of-sight test between two cells
