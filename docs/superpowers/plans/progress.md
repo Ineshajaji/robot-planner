@@ -25,12 +25,9 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] tests/test_planner.py
 - [x] requirements.txt: declare any package this plan imports (no new third-party packages needed)
 - [x] tests pass
-- [ ] audit: implement test_no_path_raises_value_error in tests/test_planner.py
-- [ ] audit: remove silent fallback for sampling density in planner.py
 - [!] the writer left steps unticked in this section
 
 ## plan3.md
-- [ ] audit: add test for zero total length in allocate_times
 - [x] trajectory.py: trapezoidal profile, value and derivative at time t
 - [x] trajectory.py: total time split across segments by length
 - [x] tests/test_trajectory.py
@@ -43,7 +40,13 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] arcs.py: collision verification against the obstacle, reported loudly
 - [x] tests/test_arcs.py
 - [x] requirements.txt: declare any package this plan imports (no new third-party packages needed)
+- [x] tests pass
+- [ ] audit: remove silent fallbacks for accel_fraction and samples_per_segment in arcs.py
+- [ ] audit: improve test_trajectory_collision_bulge to verify arc bulge vs straight line
 
+- [ ] audit: implement test_no_path_raises_value_error in tests/test_planner.py
+- [ ] audit: remove silent fallback for sampling density in planner.py
+- [ ] audit: add test for zero total length in allocate_times
 ## plan5.md
 - [ ] render_map.py: grid, obstacle, planned path, travelled trail
 - [ ] render_map.py: robot triangle oriented along motion, r/angle readout
