@@ -37,23 +37,23 @@ class World:
         obs_rows = config['obstacle']['center_rows']
         
         # Calculate obstacle bounds
-        # Center of grid
-        center_col = self.cols / 2.0
-        center_row = self.rows / 2.0
+        # For a grid of size N and obstacle extent E, the center is N/2.
+        # We want E cells centered on N/2.
+        # Example: N=64, E=3. Center=32. Cells: 31, 32, 33.
+        # offset = E // 2 = 1.
+        # min = 32 - 1 = 31.
+        # max = 32 + 1 = 33.
         
-        # The obstacle is centered. 
-        # If extent is 3, it covers 1.5 cells in each direction from center.
-        # So min_col = center_col - obs_cols / 2.0
-        # But we need integer cell indices.
-        # Let's assume the extent refers to the number of cells.
-        # A 3x3 obstacle centered at 32 (for 64 grid) covers 31, 32, 33.
-        # min_col = int(center_col - obs_cols / 2.0)
-        # max_col = int(center_col + obs_cols / 2.0)
+        offset_col = obs_cols // 2
+        offset_row = obs_rows // 2
         
-        self.obs_min_col = math.ceil(center_col - obs_cols / 2.0)
-        self.obs_max_col = math.floor(center_col + obs_cols / 2.0)
-        self.obs_min_row = math.ceil(center_row - obs_rows / 2.0)
-        self.obs_max_row = math.floor(center_row + obs_rows / 2.0)
+        center_col_idx = self.cols // 2
+        center_row_idx = self.rows // 2
+        
+        self.obs_min_col = center_col_idx - offset_col
+        self.obs_max_col = center_col_idx + offset_col
+        self.obs_min_row = center_row_idx - offset_row
+        self.obs_max_row = center_row_idx + offset_row
 
     def is_obstacle(self, col, row):
         """
