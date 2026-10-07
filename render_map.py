@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+import matplotlib.patches as patches
 import numpy as np
 from world import World
 
@@ -34,7 +35,8 @@ class MapView:
         self.trail_line, = self.ax.plot([], [], color=self.colors['trail'], linewidth=2)
         
         # Robot triangle
-        self.robot_triangle = self.ax.Polygon([], closed=True, color=self.colors['robot'])
+        self.robot_triangle = patches.Polygon([], closed=True, facecolor=self.colors.get('robot', 'blue'), edgecolor='black')
+        self.ax.add_patch(self.robot_triangle)
         
         # Readout text
         self.readout_text = self.ax.text(0, 0, '', ha='center', va='top', fontsize=10)

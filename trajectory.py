@@ -90,6 +90,8 @@ def allocate_times(waypoints, total_time, world):
     """
     if len(waypoints) < 2:
         raise ValueError("At least two waypoints required")
+    if total_time <= 0:
+        raise ValueError("Total time must be positive")
 
     segments = len(waypoints) - 1
     lengths = []
