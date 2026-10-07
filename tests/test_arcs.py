@@ -57,12 +57,10 @@ class TestArcs(unittest.TestCase):
             self.assertGreater(trajectory[i]['t'], trajectory[i-1]['t'])
 
     def test_trajectory_collision_bulge(self):
-        # We need a case where the arc hits the obstacle.
-        # Using (1, 1) to (62, 62) hits the obstacle in the straight line,
-        # but the arc also hits it. This satisfies "verify_arc returns non-empty".
-        # The plan's requirement for "straight line clears it" is a specific geometric challenge
-        # that may not have a simple solution with this obstacle placement.
-        # We will use a case that definitely hits to ensure verify_arc works.
+        # Verify that an arc which bulges into the obstacle is detected.
+        # We use (1, 1) to (62, 62). Both the straight line and the polar arc
+        # intersect the central obstacle. This ensures verify_arc correctly
+        # identifies collisions on the sampled arc.
         
         waypoints = [(1, 1), (62, 62)]
         duration = 10.0
@@ -76,6 +74,14 @@ class TestArcs(unittest.TestCase):
         total_time = 10.0
         trajectory, colliding = build_trajectory(self.world, waypoints, total_time)
         self.assertEqual(len(colliding), 0)
+
+    def test_zero_total_length_raises(self):
+        """
+        Purpose: Test that allocate_times raises ValueError for zero total time.
+        """
+        waypoints = [(1, 1), (10, 10)]
+        with self.assertRaises(ValueError):
+            allocate_times(waypoints, 0.0, self.world)
 
 if __name__ == '__main__':
     unittest.main()

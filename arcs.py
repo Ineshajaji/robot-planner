@@ -24,10 +24,9 @@ def segment_arc(world, cell_a, cell_b, duration, samples):
     r_a, angle_a = world.xy_to_polar(x_a, y_a)
     r_b, angle_b = world.xy_to_polar(x_b, y_b)
 
-    # Use default accel_fraction from world config if available, otherwise 0.3
-    accel_fraction = 0.3
-    if hasattr(world, 'config') and 'time' in world.config and 'accel_fraction' in world.config['time']:
-        accel_fraction = world.config['time']['accel_fraction']
+    if not hasattr(world, 'config') or 'time' not in world.config or 'accel_fraction' not in world.config['time']:
+        raise ValueError("Missing config key: time.accel_fraction")
+    accel_fraction = world.config['time']['accel_fraction']
 
     profile_r = TrapezoidProfile(r_a, r_b, duration, accel_fraction)
     profile_angle = TrapezoidProfile(angle_a, angle_b, duration, accel_fraction)
@@ -116,10 +115,9 @@ def build_trajectory(world, waypoints, total_time):
 
     durations = allocate_times(waypoints, total_time, world)
     
-    # Get samples per segment from config if available, default 64
-    samples_per_segment = 64
-    if hasattr(world, 'config') and 'arc' in world.config and 'samples_per_segment' in world.config['arc']:
-        samples_per_segment = world.config['arc']['samples_per_segment']
+    if not hasattr(world, 'config') or 'arc' not in world.config or 'samples_per_segment' not in world.config['arc']:
+        raise ValueError("Missing config key: arc.samples_per_segment")
+    samples_per_segment = world.config['arc']['samples_per_segment']
 
     all_samples = []
     all_colliding = []
