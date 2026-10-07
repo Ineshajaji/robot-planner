@@ -20,7 +20,8 @@
   },
   "time": {
     "default_final_s": 5.0,
-    "clock_resolution_s": 0.1
+    "clock_resolution_s": 0.1,
+    "accel_fraction": 0.3
   },
   "arc": {
     "samples_per_segment": 64

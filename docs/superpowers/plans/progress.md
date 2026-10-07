@@ -30,10 +30,10 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [!] the writer left steps unticked in this section
 
 ## plan3.md
-- [ ] trajectory.py: trapezoidal profile, value and derivative at time t
-- [ ] trajectory.py: total time split across segments by length
-- [ ] tests/test_trajectory.py
-- [ ] requirements.txt: declare any package this plan imports
+- [x] trajectory.py: trapezoidal profile, value and derivative at time t
+- [x] trajectory.py: total time split across segments by length
+- [x] tests/test_trajectory.py
+- [x] requirements.txt: declare any package this plan imports (no new third-party packages needed)
 
 ## plan4.md
 - [ ] arcs.py: drive r and angle by their own trapezoids, sample the arc
