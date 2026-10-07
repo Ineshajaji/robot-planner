@@ -61,18 +61,21 @@ class RobotApp:
         # Let's create an axes for controls
         self.ax_controls = self.fig.add_axes([0.1, 0.05, 0.8, 0.05])
         self.ax_controls.axis('off')
+        # Define limits to help matplotlib with widget positioning
+        self.ax_controls.set_xlim(0, 1)
+        self.ax_controls.set_ylim(0, 1)
         
-        self.btn_compute = widgets.Button(self.ax_controls, 'Compute', (0.0, 0.5, 0.15, 0.8))
-        self.btn_start = widgets.Button(self.ax_controls, 'Start', (0.2, 0.5, 0.15, 0.8))
-        self.btn_stop = widgets.Button(self.ax_controls, 'Stop', (0.4, 0.5, 0.15, 0.8))
+        self.btn_compute = widgets.Button(self.ax_controls, 'Compute', (0.0, 0.1, 0.2, 0.8))
+        self.btn_start = widgets.Button(self.ax_controls, 'Start', (0.25, 0.1, 0.2, 0.8))
+        self.btn_stop = widgets.Button(self.ax_controls, 'Stop', (0.5, 0.1, 0.2, 0.8))
         
         # Clock display
-        self.clock_text = self.ax_controls.text(0.65, 0.9, "t: 0.0 s", ha='center', va='center', 
+        self.clock_text = self.ax_controls.text(0.75, 0.5, "t: 0.0 s", ha='center', va='center', 
                                                bbox=dict(boxstyle="round,pad=0.3", facecolor="wheat", alpha=0.5))
         
         # Final time input
-        self.text_final_time = widgets.TextBox(self.ax_controls, (0.85, 0.5), 0.1, 0.8,
-                                              label=f"Final Time: ", val=str(self.config['time']['default_final_s']))
+        self.text_final_time = widgets.TextBox(self.ax_controls, (0.9, 0.1), 0.08, 0.8,
+                                              label="", val=str(self.config['time']['default_final_s']))
         
         self.btn_compute.on_clicked(self.on_compute)
         self.btn_start.on_clicked(self.on_start)
