@@ -39,10 +39,10 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [!] audit - the reviewer wrote no report, so this plan is NOT audited
 
 ## plan4.md
-- [ ] arcs.py: drive r and angle by their own trapezoids, sample the arc
-- [ ] arcs.py: collision verification against the obstacle, reported loudly
-- [ ] tests/test_arcs.py
-- [ ] requirements.txt: declare any package this plan imports
+- [x] arcs.py: drive r and angle by their own trapezoids, sample the arc
+- [x] arcs.py: collision verification against the obstacle, reported loudly
+- [x] tests/test_arcs.py
+- [x] requirements.txt: declare any package this plan imports (no new third-party packages needed)
 
 ## plan5.md
 - [ ] render_map.py: grid, obstacle, planned path, travelled trail
