@@ -4,6 +4,9 @@ import math
 class World:
     """
     Purpose: Represents the grid world, obstacle, and coordinate transformations.
+    Details: The obstacle is centered on the grid. Its bounds are calculated
+    such that it occupies the specified number of cells (e.g., 3x3) centered
+    on the grid's center point.
     Inputs: config (dict) containing grid, obstacle, start, goal definitions.
     Outputs: None (state is in instance attributes).
     Raises: KeyError if required config keys are missing.
