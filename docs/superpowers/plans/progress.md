@@ -47,6 +47,7 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [ ] audit: implement test_no_path_raises_value_error in tests/test_planner.py
 - [ ] audit: remove silent fallback for sampling density in planner.py
 - [x] audit: add test for zero total length in allocate_times
+- [!] tests - suite still failing (exit 1) after the fix loop
 ## plan5.md
 - [ ] render_map.py: grid, obstacle, planned path, travelled trail
 - [ ] render_map.py: robot triangle oriented along motion, r/angle readout
