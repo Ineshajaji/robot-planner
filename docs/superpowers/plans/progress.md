@@ -44,8 +44,6 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] audit: remove silent fallbacks for accel_fraction and samples_per_segment in arcs.py
 - [x] audit: improve test_trajectory_collision_bulge to verify arc bulge vs straight line
 
-- [ ] audit: implement test_no_path_raises_value_error in tests/test_planner.py
-- [ ] audit: remove silent fallback for sampling density in planner.py
 - [x] audit: add test for zero total length in allocate_times
 - [!] tests - suite still failing (exit 1) after the fix loop
 ## plan5.md
@@ -61,7 +59,11 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] render_velocity.py: curves grow with the simulation, units and legend
 - [x] tests/test_render_velocity.py
 - [x] requirements.txt: declare any package this plan imports
+- [x] tests pass
+- [ ] audit: remove silent fallbacks for colors and margin in render_velocity.py
 
+- [ ] audit: implement test_no_path_raises_value_error in tests/test_planner.py
+- [ ] audit: remove silent fallback for sampling density in planner.py
 ## plan7.md
 - [ ] app.py: the four controls and the elapsed-time display
 - [ ] app.py: animation loop advancing simulated time and redrawing both axes
