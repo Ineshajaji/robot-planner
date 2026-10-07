@@ -35,7 +35,8 @@ class MapView:
         self.trail_line, = self.ax.plot([], [], color=self.colors['trail'], linewidth=2)
         
         # Robot triangle
-        self.robot_triangle = patches.Polygon([], closed=True, facecolor=self.colors.get('robot', 'blue'), edgecolor='black')
+        # Use np.empty((0, 2)) to satisfy matplotlib's shape requirement (N, 2)
+        self.robot_triangle = patches.Polygon(np.empty((0, 2)), closed=True, facecolor=self.colors.get('robot', 'blue'), edgecolor='black')
         self.ax.add_patch(self.robot_triangle)
         
         # Readout text
