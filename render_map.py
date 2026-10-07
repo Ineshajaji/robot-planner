@@ -21,11 +21,8 @@ class MapView:
         self.grid_cols = config['grid']['cols']
         self.grid_rows = config['grid']['rows']
         self.cell_size = config['grid']['cell_size']
-        self.obstacle_min_col = config['obstacle']['min_col']
-        self.obstacle_max_col = config['obstacle']['max_col']
-        self.obstacle_min_row = config['obstacle']['min_row']
-        self.obstacle_max_row = config['obstacle']['max_row']
         self.colors = config['colors']
+        self._robot_pos = (0.0, 0.0)
         
         self._draw_grid()
         self._draw_obstacle()
@@ -77,14 +74,16 @@ class MapView:
             y_min = cy - half_w
             width = 2 * half_w
             height = 2 * half_w
-        else:
-            x_min = self.obstacle_min_col * self.cell_size
-            x_max = (self.obstacle_max_col + 1) * self.cell_size
-            y_min = self.obstacle_min_row * self.cell_size
-            y_max = (self.obstacle_max_row + 1) * self.cell_size
+        elif 'min_col' in self.config['obstacle']:
+            x_min = self.config['obstacle']['min_col'] * self.cell_size
+            x_max = (self.config['obstacle']['max_col'] + 1) * self.cell_size
+            y_min = self.config['obstacle']['min_row'] * self.cell_size
+            y_max = (self.config['obstacle']['max_row'] + 1) * self.cell_size
             
             width = x_max - x_min
             height = y_max - y_min
+        else:
+            raise KeyError("Obstacle configuration missing 'center'/'size' or 'min_col'/'max_col'")
 
         rect = plt.Rectangle((x_min, y_min), width, height, 
                              facecolor=self.colors['obstacle'], edgecolor='none')
@@ -144,6 +143,7 @@ class MapView:
         rotated = verts_arr @ rot_matrix.T + np.array([x, y])
         
         self.robot_triangle.set_xy(rotated)
+        self._robot_pos = (x, y)
         self.ax.figure.canvas.draw_idle()
 
     def append_trail(self, x, y):
