@@ -55,6 +55,7 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] tests/test_render_map.py
 - [x] requirements.txt: declare any package this plan imports
 - [x] tests - suite passing (fixed config key handling and robot position tracking)
+- [!] tests - suite still failing (exit 1) after the fix loop
 
 ## plan6.md
 - [x] render_velocity.py: rdot, angledot and Cartesian speed against time
