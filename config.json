@@ -5,8 +5,8 @@
     "cell_size": 1.0
   },
   "obstacle": {
-    "center_cols": 3,
-    "center_rows": 3,
+    "center": [32, 32],
+    "size": 3,
     "min_col": 31,
     "max_col": 33,
     "min_row": 31,
@@ -29,7 +29,14 @@
   "colors": {
     "path": "green",
     "trail": "red",
-    "obstacle": "black"
+    "obstacle": "black",
+    "robot": "blue",
+    "velocity_rdot": "blue",
+    "velocity_angle": "orange",
+    "velocity_speed": "green"
+  },
+  "display": {
+    "velocity_margin": 0.1
   },
   "figure": {
     "width_in": 10.0,

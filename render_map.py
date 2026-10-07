@@ -36,7 +36,9 @@ class MapView:
         
         # Robot triangle
         # Use np.empty((0, 2)) to satisfy matplotlib's shape requirement (N, 2)
-        self.robot_triangle = patches.Polygon(np.empty((0, 2)), closed=True, facecolor=self.colors.get('robot', 'blue'), edgecolor='black')
+        # closed=False is used to ensure get_xy() returns exactly the vertices provided (3 for a triangle)
+        # as closed=True appends the first vertex, resulting in 4 points.
+        self.robot_triangle = patches.Polygon(np.empty((0, 2)), closed=False, facecolor=self.colors.get('robot', 'blue'), edgecolor='black')
         self.ax.add_patch(self.robot_triangle)
         
         # Readout text
@@ -62,16 +64,28 @@ class MapView:
 
     def _draw_obstacle(self):
         """Draws the obstacle as a filled black rectangle."""
-        # Calculate obstacle bounds from config
-        # min_col, max_col, min_row, max_row are inclusive cell indices
-        x_min = self.obstacle_min_col * self.cell_size
-        x_max = (self.obstacle_max_col + 1) * self.cell_size
-        y_min = self.obstacle_min_row * self.cell_size
-        y_max = (self.obstacle_max_row + 1) * self.cell_size
-        
-        width = x_max - x_min
-        height = y_max - y_min
-        
+        # Use center and size if available, else fallback to min/max
+        if 'center' in self.config['obstacle'] and 'size' in self.config['obstacle']:
+            c_col, c_row = self.config['obstacle']['center']
+            size = self.config['obstacle']['size']
+            
+            cx = (c_col + 0.5) * self.cell_size
+            cy = (c_row + 0.5) * self.cell_size
+            half_w = (size / 2.0) * self.cell_size
+            
+            x_min = cx - half_w
+            y_min = cy - half_w
+            width = 2 * half_w
+            height = 2 * half_w
+        else:
+            x_min = self.obstacle_min_col * self.cell_size
+            x_max = (self.obstacle_max_col + 1) * self.cell_size
+            y_min = self.obstacle_min_row * self.cell_size
+            y_max = (self.obstacle_max_row + 1) * self.cell_size
+            
+            width = x_max - x_min
+            height = y_max - y_min
+
         rect = plt.Rectangle((x_min, y_min), width, height, 
                              facecolor=self.colors['obstacle'], edgecolor='none')
         self.ax.add_patch(rect)
