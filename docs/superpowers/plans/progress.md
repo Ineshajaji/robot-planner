@@ -17,6 +17,7 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] Plan 1 executed and verified.
 - [x] Audit: Explicit config error handling added to world.py per R3.
 - [x] audit: verify tests/test_world.py failure paths
+- [ ] audit: move obstacle center calculation to config.json per R0
 
 ## plan2.md
 - [ ] planner.py: line-of-sight test between two cells
