@@ -57,10 +57,10 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [!] tests - suite still failing (exit 1) after the fix loop
 
 ## plan6.md
-- [ ] render_velocity.py: rdot, angledot and Cartesian speed against time
-- [ ] render_velocity.py: curves grow with the simulation, units and legend
-- [ ] tests/test_render_velocity.py
-- [ ] requirements.txt: declare any package this plan imports
+- [x] render_velocity.py: rdot, angledot and Cartesian speed against time
+- [x] render_velocity.py: curves grow with the simulation, units and legend
+- [x] tests/test_render_velocity.py
+- [x] requirements.txt: declare any package this plan imports
 
 ## plan7.md
 - [ ] app.py: the four controls and the elapsed-time display
