@@ -24,6 +24,10 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] planner.py: Theta* returning waypoints from start to goal
 - [x] tests/test_planner.py
 - [x] requirements.txt: declare any package this plan imports (no new third-party packages needed)
+- [x] tests pass
+- [ ] audit: implement test_no_path_raises_value_error in tests/test_planner.py
+- [ ] audit: remove silent fallback for sampling density in planner.py
+- [!] the writer left steps unticked in this section
 
 ## plan3.md
 - [ ] trajectory.py: trapezoidal profile, value and derivative at time t
