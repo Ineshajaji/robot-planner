@@ -64,6 +64,11 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 
 - [x] audit: implement test_no_path_raises_value_error in tests/test_planner.py
 - [x] audit: remove silent fallback for sampling density in planner.py
+- [ ] audit: decouple line-of-sight sampling from arc configuration
+
+## plan6.md
+- planner.py:35-38: Line-of-sight sampling uses arc.samples_per_segment from config. This couples the planner to arc configuration; it should have its own sampling density in config.json.
+- [!] audit - the reviewer wrote no report, so this plan is NOT audited
 ## plan7.md
 - [ ] app.py: the four controls and the elapsed-time display
 - [ ] app.py: animation loop advancing simulated time and redrawing both axes
