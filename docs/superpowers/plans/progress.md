@@ -30,10 +30,13 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [!] the writer left steps unticked in this section
 
 ## plan3.md
+- [ ] audit: add test for zero total length in allocate_times
 - [x] trajectory.py: trapezoidal profile, value and derivative at time t
 - [x] trajectory.py: total time split across segments by length
 - [x] tests/test_trajectory.py
 - [x] requirements.txt: declare any package this plan imports (no new third-party packages needed)
+- [x] tests pass
+- [!] audit - the reviewer wrote no report, so this plan is NOT audited
 
 ## plan4.md
 - [ ] arcs.py: drive r and angle by their own trapezoids, sample the arc
