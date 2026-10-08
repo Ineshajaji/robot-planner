@@ -1,0 +1,53 @@
+..E..E.E...........................................
+======================================================================
+ERROR: test_compute_produces_path_and_trajectory (test_app.TestRobotApp.test_compute_produces_path_and_trajectory)
+Purpose: Test that Compute generates a valid path and trajectory.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ihajaji\Desktop\humainrobot\robot-planner\tests\test_app.py", line 43, in test_compute_produces_path_and_trajectory
+    self.app.on_compute(None)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ihajaji\Desktop\humainrobot\robot-planner\app.py", line 143, in on_compute
+    self.map_view.draw_path(self.waypoints)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\ihajaji\Desktop\humainrobot\robot-planner\render_map.py", line 114, in draw_path
+    x, y = self.world.cell_to_xy(col, row)
+    ^^^^
+ValueError: not enough values to unpack (expected 2, got 0)
+
+======================================================================
+ERROR: test_start_advances_simulation (test_app.TestRobotApp.test_start_advances_simulation)
+Purpose: Test that Start advances the simulation time and updates views.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ihajaji\Desktop\humainrobot\robot-planner\tests\test_app.py", line 82, in test_start_advances_simulation
+    self.app.on_compute(None)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ihajaji\Desktop\humainrobot\robot-planner\app.py", line 143, in on_compute
+    self.map_view.draw_path(self.waypoints)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\ihajaji\Desktop\humainrobot\robot-planner\render_map.py", line 114, in draw_path
+    x, y = self.world.cell_to_xy(col, row)
+    ^^^^
+ValueError: not enough values to unpack (expected 2, got 0)
+
+======================================================================
+ERROR: test_stop_halts_simulation (test_app.TestRobotApp.test_stop_halts_simulation)
+Purpose: Test that Stop halts the simulation.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ihajaji\Desktop\humainrobot\robot-planner\tests\test_app.py", line 100, in test_stop_halts_simulation
+    self.app.on_compute(None)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ihajaji\Desktop\humainrobot\robot-planner\app.py", line 143, in on_compute
+    self.map_view.draw_path(self.waypoints)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\ihajaji\Desktop\humainrobot\robot-planner\render_map.py", line 114, in draw_path
+    x, y = self.world.cell_to_xy(col, row)
+    ^^^^
+ValueError: not enough values to unpack (expected 2, got 0)
+
+----------------------------------------------------------------------
+Ran 51 tests in 5.879s
+
+FAILED (errors=3)

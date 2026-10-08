@@ -70,17 +70,14 @@ class RobotApp:
         
         # Compute button
         ax_compute = self.fig.add_axes(controls_config['compute'])
-        ax_compute.axis('off')
         self.btn_compute = widgets.Button(ax_compute, 'Compute')
         
         # Start button
         ax_start = self.fig.add_axes(controls_config['start'])
-        ax_start.axis('off')
         self.btn_start = widgets.Button(ax_start, 'Start')
         
         # Stop button
         ax_stop = self.fig.add_axes(controls_config['stop'])
-        ax_stop.axis('off')
         self.btn_stop = widgets.Button(ax_stop, 'Stop')
         
         # Clock display
@@ -91,7 +88,6 @@ class RobotApp:
         
         # Final time input
         ax_final = self.fig.add_axes(controls_config['final_time'])
-        ax_final.axis('off')
         default_time = str(self.config['time']['default_final_s'])
         self.text_final_time = widgets.TextBox(ax_final, 'Final time (s)', initial=default_time)
         
@@ -132,12 +128,18 @@ class RobotApp:
         
         try:
             self.waypoints = self.plan_func(self.world, start, goal)
-            self.trajectory = self.traj_func(self.world, self.waypoints, final_time)
+            result = self.traj_func(self.world, self.waypoints, final_time)
         except Exception as e:
             self._show_error(f"Planning failed: {e}")
             return
 
-        self.colliding_samples = sum(1 for rec in self.trajectory if rec.get('collision', False))
+        # arcs.build_trajectory renvoie (echantillons, echantillons_en_collision)
+        if isinstance(result, tuple):
+            self.trajectory, colliding = result
+            self.colliding_samples = len(colliding)
+        else:
+            self.trajectory = result
+            self.colliding_samples = sum(1 for rec in self.trajectory if rec.get('collision', False))
         
         if self.colliding_samples > 0:
             msg = f"WARNING: {self.colliding_samples} samples collide with obstacle!"

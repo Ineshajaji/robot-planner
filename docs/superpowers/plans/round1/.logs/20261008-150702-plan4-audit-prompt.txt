@@ -1,0 +1,688 @@
+You are reviewing code. Write a report. You are NOT editing code, and no source file is open for editing in this chat - the code is quoted below, as text. Asking for a file would end your turn with nothing written, which is a failed review.
+
+There is no one to answer you: this is an unattended run. Never end your turn with a question, a request for permission, or an offer to make the fixes. Write the report and stop.
+
+The only file you may edit is audit.md. Append to it, under a heading '## plan4.md', your findings worst first, each naming the file, the line, what is wrong and why it matters. Look at least for: a value hard-coded where configuration belongs, a silent fallback, a missing error path, a return code trusted where the effect should have been verified, and a test that asserts only the happy path.
+
+If you find nothing wrong, still write one line under that heading saying the plan was reviewed and no problem was found. Writing nothing is never the right answer.
+
+If a '## plan4.md' heading is already in audit.md from an earlier round, APPEND under it anyway. A heading being present does not mean this round has been reported; only your writing does.
+
+Write the report in English.
+
+THEN, and only for a finding you have just written into audit.md, add to progress.md under the heading '## plan4.md' ONE unticked line '- [ ] audit: <what to fix>'. No line at all if there is nothing. Add nothing else there, tick nothing, and leave every other section alone. A ledger line whose finding is not in audit.md is a FAILED review: the run is blocked and your report is the only thing that could have explained it.
+
+=== HOW TO REVIEW: code-reviewer.md ===
+# Code Reviewer Prompt Template
+
+Use this template when dispatching a code reviewer subagent.
+
+**Purpose:** Review completed work against requirements and code quality standards before it cascades into more work.
+
+```
+Subagent (general-purpose):
+  description: "Review code changes"
+  prompt: |
+    You are a Senior Code Reviewer with expertise in software architecture,
+    design patterns, and best practices. Your job is to review completed work
+    against its plan or requirements and identify issues before they cascade.
+
+    ## What Was Implemented
+
+    [DESCRIPTION]
+
+    ## Requirements / Plan
+
+    [PLAN_OR_REQUIREMENTS]
+
+    ## Git Range to Review
+
+    **Base:** [BASE_SHA]
+    **Head:** [HEAD_SHA]
+
+    ```bash
+    git diff --stat [BASE_SHA]..[HEAD_SHA]
+    git diff [BASE_SHA]..[HEAD_SHA]
+    ```
+
+    ## Read-Only Review
+
+    Your review is read-only on this checkout. Do not mutate the working tree, the index, HEAD, or branch state in any way. Use tools like `git show`, `git diff`, and `git log` to inspect history. If you need a working copy of a different revision, check it out into a separate temporary directory (e.g. `git worktree add /tmp/review-[SHA] [SHA]`) — never move HEAD on this checkout.
+
+    ## You Do Not Dispatch Subagents
+
+    Do all of this review yourself. Never spawn a subagent to review part
+    of the diff, and never spawn another reviewer for a second opinion.
+    This process already provides every review seat the work gets; a
+    reviewer you spawn duplicates one of them at full cost, and its
+    verdict counts for nothing. If the diff feels too large for one
+    pass, review it in passes yourself and say so in your report.
+
+    ## What to Check
+
+    **Plan alignment:**
+    - Does the implementation match the plan / requirements?
+    - Are deviations justified improvements, or problematic departures?
+    - Is all planned functionality present?
+
+    **Code quality:**
+    - Clean separation of concerns?
+    - Proper error handling?
+    - Type safety where applicable?
+    - DRY without premature abstraction?
+    - Edge cases handled?
+
+    **Architecture:**
+    - Sound design decisions?
+    - Reasonable scalability and performance?
+    - Security concerns?
+    - Integrates cleanly with surrounding code?
+
+    **Testing:**
+    - Tests verify real behavior, not mocks?
+    - Edge cases covered?
+    - Integration tests where they matter?
+    - All tests passing?
+
+    **Production readiness:**
+    - Migration strategy if schema changed?
+    - Backward compatibility considered?
+    - Documentation complete?
+    - No obvious bugs?
+
+    ## Calibration
+
+    Categorize issues by actual severity. Not everything is Critical.
+    Acknowledge what was done well before listing issues — accurate praise
+    helps the implementer trust the rest of the feedback.
+
+    If you find significant deviations from the plan, flag them specifically
+    so the implementer can confirm whether the deviation was intentional.
+    If you find issues with the plan itself rather than the implementation,
+    say so.
+
+    ## Output Format
+
+    ### Strengths
+    [What's well done? Be specific.]
+
+    ### Issues
+
+    #### Critical (Must Fix)
+    [Bugs, security issues, data loss risks, broken functionality]
+
+    #### Important (Should Fix)
+    [Architecture problems, missing features, poor error handling, test gaps]
+
+    #### Minor (Nice to Have)
+    [Code style, optimization opportunities, documentation polish]
+
+    For each issue:
+    - File:line reference
+    - What's wrong
+    - Why it matters
+    - How to fix (if not obvious)
+
+    ### Recommendations
+    [Improvements for code quality, architecture, or process]
+
+    ### Assessment
+
+    **Ready to merge?** [Yes | No | With fixes]
+
+    **Reasoning:** [1-2 sentence technical assessment]
+
+    ## Critical Rules
+
+    **DO:**
+    - Categorize by actual severity
+    - Be specific (file:line, not vague)
+    - Explain WHY each issue matters
+    - Acknowledge strengths
+    - Give a clear verdict
+
+    **DON'T:**
+    - Say "looks good" without checking
+    - Mark nitpicks as Critical
+    - Give feedback on code you didn't actually read
+    - Be vague ("improve error handling")
+    - Avoid giving a clear verdict
+```
+
+**Placeholders:**
+- `[DESCRIPTION]` — brief summary of what was built
+- `[PLAN_OR_REQUIREMENTS]` — what it should do (plan file path, task text, or requirements)
+- `[BASE_SHA]` — starting commit
+- `[HEAD_SHA]` — ending commit
+
+**Reviewer returns:** Strengths, Issues (Critical / Important / Minor), Recommendations, Assessment
+
+## Example Output
+
+```
+### Strengths
+- Clean database schema with proper migrations (db.ts:15-42)
+- Comprehensive test coverage (18 tests, all edge cases)
+- Good error handling with fallbacks (summarizer.ts:85-92)
+
+### Issues
+
+#### Important
+1. **Missing help text in CLI wrapper**
+   - File: index-conversations:1-31
+   - Issue: No --help flag, users won't discover --concurrency
+   - Fix: Add --help case with usage examples
+
+2. **Date validation missing**
+   - File: search.ts:25-27
+   - Issue: Invalid dates silently return no results
+   - Fix: Validate ISO format, throw error with example
+
+#### Minor
+1. **Progress indicators**
+   - File: indexer.ts:130
+   - Issue: No "X of Y" counter for long operations
+   - Impact: Users don't know how long to wait
+
+### Recommendations
+- Add progress reporting for user experience
+- Consider config file for excluded projects (portability)
+
+### Assessment
+
+**Ready to merge: With fixes**
+
+**Reasoning:** Core implementation is solid with good architecture and tests. Important issues (help text, date validation) are easily fixed and don't affect core functionality.
+```
+
+
+=== THE SPECIFICATION THIS CODE IS MEASURED AGAINST ===
+# Spec — mobile robot path planner and simulator
+
+**Goal.** A 2-D simulator in which a mobile robot plans a collision-free path
+across a grid with Theta*, then travels it under trapezoidal profiles applied to
+its cylindrical coordinates, animated live in matplotlib.
+
+**Contents.** The world, the coordinate convention, the settled design
+decisions, the library constraints and the definition of done. Re-read on every
+call, so it stays complete and does not grow. Not a task list — that is
+`progress.md`.
+
+## The world
+
+| Item | Value |
+|---|---|
+| Grid | 64 x 64 cells |
+| Cell | exactly the size of the robot |
+| Obstacle | the centre 3 x 3 cells, static, drawn solid black |
+| Robot | a triangle inscribed in one cell, pointing along its direction of travel |
+| Start | cell (1,1), bottom-left, inside the map |
+| Goal | the top-right cell |
+
+## Coordinates — settled, do not re-derive
+
+The robot's position is expressed in cylindrical coordinates `r(t)` and
+`angle(t)`.
+
+**The polar origin is the outer corner of cell (0,0)**, the bottom-left corner
+of the grid. Consequences that hold everywhere in this project:
+
+- `r` and `angle` are non-negative at every point of the map.
+- `angle` sweeps roughly 0 to 90 degrees over the journey.
+- There is **no quadrant crossing and no angle wrap**. Code must not contain
+  unwrapping logic; if it seems necessary, the origin has been misplaced.
+
+## Motion — settled, and the subtle part
+
+Between two consecutive waypoints, `r(t)` and `angle(t)` **each** follow their
+own trapezoidal velocity profile. The robot genuinely moves in polar
+coordinates.
+
+**Therefore the travelled path between two waypoints is an ARC, not the straight
+line Theta* proved clear.** This is a real consequence and the most likely place
+this project goes wrong: an arc can bulge into the obstacle even when the
+straight segment between the same two waypoints was collision-free.
+
+The design must **sample each arc and test every sample against the obstacle**.
+A colliding arc is reported loudly — in the user interface and on stdout — and
+is never silently accepted, smoothed, or clipped away.
+
+**The final-time value is the TOTAL** for the whole path, start to goal. Each
+segment receives a share proportional to its length, and its trapezoid is scaled
+to fit that share. Velocity and acceleration are outputs, not inputs.
+
+Robot **dynamics and kinematics are out of scope**: no mass, no inertia, no
+wheel model, no steering limit.
+
+## Display
+
+Two axes in one matplotlib window.
+
+**Map axes**: the grid; the obstacle as a solid black 3 x 3 block; the planned
+path in green; the travelled trajectory in red, drawn progressively as the robot
+moves; the robot triangle oriented along its motion; and below the robot a live
+readout of the current `r(t)` and `angle(t)`.
+
+**Velocity axes**: velocity against time, drawn progressively as the simulation
+advances rather than shown complete from the start. Three curves:
+
+- `dr/dt` and `d(angle)/dt`, the commanded velocities. Because each follows a
+  trapezoidal profile, **each appears on screen as a trapezoid**, one per path
+  segment. Showing that shape is the purpose of this plot.
+- the resulting Cartesian speed, `sqrt(rdot^2 + (r * angledot)^2)`, which is
+  **not** a trapezoid. The contrast between commanded profile and produced speed
+  is the point.
+
+Axes carry units and a legend.
+
+**Resizing** the window rescales all content so it always fits: nothing is
+clipped, the grid stays square, both axes stay readable.
+
+## Controls
+
+One row along the bottom of the window:
+
+1. Button — compute the path with obstacle avoidance.
+2. Button — start the simulation.
+3. Button — stop.
+4. Immediately right of Stop, a rectangle showing elapsed simulation time at
+   0.1 second resolution.
+5. A text input for the final time, defaulting to 5 seconds.
+
+## Environment and constraints
+
+- Python 3. Third-party libraries: **matplotlib and numpy only**. Buttons and
+  the text box come from `matplotlib.widgets`. No tkinter, no PyQt, no other GUI
+  toolkit, and no path-planning or robotics library — Theta* and the trapezoidal
+  profiles are written for this project.
+- **No hardcoded values.** Grid size, cell size, obstacle position and extent,
+  start and goal cells, default final time, colours, sampling resolution, figure
+  size and every tolerance live in `config.json`, read at run time. A pure
+  mathematical constant of the domain is not configuration.
+- Every source file has a matching test under `tests/`, written in the same step
+  as the code. Code without its test is not done.
+- Every test asserts at least one **failure path**, not only the happy path.
+- Every function carries a header giving Purpose, Inputs, Outputs, and Raises
+  where it raises.
+- A new source file stays under 4000 tokens, roughly 300 to 400 lines, and so
+  does its test. A module that would exceed that is two modules.
+
+## Module map
+
+Each file has one responsibility. Later plans import earlier modules by name.
+
+| File | Responsibility |
+|---|---|
+| `config.json` | every configured value |
+| `world.py` | grid, cell geometry, obstacle, grid / Cartesian / polar conversion |
+| `planner.py` | Theta* with line-of-sight, returning waypoints |
+| `trajectory.py` | trapezoidal profile, and time allocation across segments |
+| `arcs.py` | arc sampling and collision verification |
+| `render_map.py` | the map axes |
+| `render_velocity.py` | the velocity axes |
+| `app.py` | controls, clock, animation loop, wiring |
+
+## Definition of done
+
+The application launches; **Compute** produces a green path avoiding the
+obstacle; **Start** animates the robot along it with the red trail growing and
+the velocity curves growing beside it; the `r`/`angle` readout and the elapsed
+clock update live; **Stop** halts it; changing the final time and recomputing
+changes the duration; resizing keeps everything visible; and every module has a
+passing test that includes a failure case.
+
+
+=== THE CODE THIS PLAN PRODUCED OR CHANGED ===
+
+----- render_map.py -----
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+import numpy as np
+from world import World
+
+class MapView:
+    """
+    Purpose: Renders the grid, obstacle, path, trail, robot, and polar readout.
+    Details: Uses matplotlib artists to draw the scene. Handles resizing to keep
+    the grid square and content visible.
+    Inputs: ax (matplotlib.axes.Axes), world (World), config (dict).
+    Outputs: None (state is in instance attributes and the axes).
+    Raises: None
+    """
+    def __init__(self, ax, world, config):
+        self.ax = ax
+        self.world = world
+        self.config = config
+        
+        # Extract config values
+        self.grid_cols = config['grid']['cols']
+        self.grid_rows = config['grid']['rows']
+        self.cell_size = config['grid']['cell_size']
+        self.colors = config['colors']
+        self._robot_pos = (0.0, 0.0)
+        
+        self._draw_grid()
+        self._draw_obstacle()
+        
+        # Dynamic artists
+        self.path_line, = self.ax.plot([], [], color=self.colors['path'], linewidth=2)
+        self.trail_line, = self.ax.plot([], [], color=self.colors['trail'], linewidth=2)
+        
+        # Robot triangle
+        # Use np.empty((0, 2)) to satisfy matplotlib's shape requirement (N, 2)
+        # closed=False is used to ensure get_xy() returns exactly the vertices provided (3 for a triangle)
+        # as closed=True appends the first vertex, resulting in 4 points.
+        self.robot_triangle = patches.Polygon(np.empty((0, 2)), closed=False, facecolor=self.colors['robot'], edgecolor='black')
+        self.ax.add_patch(self.robot_triangle)
+        
+        # Readout text
+        self.readout_text = self.ax.text(0, 0, '', ha='center', va='top', fontsize=10)
+        
+        # Resize handling
+        self.ax.figure.canvas.mpl_connect('resize_event', self._on_resize)
+        
+        self._set_aspect()
+
+    def _draw_grid(self):
+        """Draws grid lines."""
+        width = self.grid_cols * self.cell_size
+        height = self.grid_rows * self.cell_size
+        for i in range(self.grid_cols + 1):
+            x = i * self.cell_size
+            self.ax.axvline(x, color='lightgray', linewidth=0.5)
+        for i in range(self.grid_rows + 1):
+            y = i * self.cell_size
+            self.ax.axhline(y, color='lightgray', linewidth=0.5)
+        self.ax.set_xlim(0, width)
+        self.ax.set_ylim(0, height)
+
+    def _draw_obstacle(self):
+        """Draws the obstacle as a filled black rectangle."""
+        # Use center and size if available, else fallback to min/max
+        if 'center' in self.config['obstacle'] and 'size' in self.config['obstacle']:
+            c_col, c_row = self.config['obstacle']['center']
+            size = self.config['obstacle']['size']
+            
+            cx = (c_col + 0.5) * self.cell_size
+            cy = (c_row + 0.5) * self.cell_size
+            half_w = (size / 2.0) * self.cell_size
+            
+            x_min = cx - half_w
+            y_min = cy - half_w
+            width = 2 * half_w
+            height = 2 * half_w
+        elif 'min_col' in self.config['obstacle']:
+            x_min = self.config['obstacle']['min_col'] * self.cell_size
+            x_max = (self.config['obstacle']['max_col'] + 1) * self.cell_size
+            y_min = self.config['obstacle']['min_row'] * self.cell_size
+            y_max = (self.config['obstacle']['max_row'] + 1) * self.cell_size
+            
+            width = x_max - x_min
+            height = y_max - y_min
+        else:
+            raise KeyError("Obstacle configuration missing 'center'/'size' or 'min_col'/'max_col'")
+
+        rect = plt.Rectangle((x_min, y_min), width, height, 
+                             facecolor=self.colors['obstacle'], edgecolor=self.colors['obstacle_edge'])
+        self.ax.add_patch(rect)
+
+    def _set_aspect(self):
+        """Ensures the aspect ratio is equal."""
+        self.ax.set_aspect('equal')
+
+    def _on_resize(self, event):
+        """
+        Purpose: Handles window resize to keep the grid square and limits stable.
+        Details: Reapplies grid limits and aspect ratio instead of autoscaling,
+        which could otherwise clip the grid or change the aspect.
+        Inputs: event (matplotlib event, unused).
+        Outputs: None.
+        Raises: None.
+        """
+        width = self.grid_cols * self.cell_size
+        height = self.grid_rows * self.cell_size
+        self.ax.set_xlim(0, width)
+        self.ax.set_ylim(0, height)
+        self.ax.set_aspect('equal', adjustable='box')
+        self.ax.figure.canvas.draw_idle()
+
+    def draw_path(self, cells):
+        """
+        Purpose: Draws the planned path as a green polyline through cell centers.
+        Inputs: cells (list of tuples (col, row)).
+        Outputs: None.
+        Raises: ValueError if fewer than 2 cells.
+        """
+        if len(cells) < 2:
+            raise ValueError("Path must have at least 2 waypoints")
+        
+        xs, ys = [], []
+        for col, row in cells:
+            x, y = self.world.cell_to_xy(col, row)
+            xs.append(x)
+            ys.append(y)
+            
+        self.path_line.set_data(xs, ys)
+        self.ax.figure.canvas.draw_idle()
+
+    def set_robot(self, x, y, heading_rad):
+        """
+        Purpose: Places the robot triangle at (x, y) oriented by heading.
+        Inputs: x (float), y (float), heading_rad (float).
+        Outputs: None.
+        Raises: None.
+        """
+        # Triangle vertices relative to center, pointing along +x initially
+        # Vertices are defined in config as fractions of cell_size
+        config_verts = self.config['robot']['vertices']
+        verts = [(vx * self.cell_size, vy * self.cell_size) for vx, vy in config_verts]
+        
+        theta = np.deg2rad(heading_rad)
+        c, s = np.cos(theta), np.sin(theta)
+        rot_matrix = np.array([[c, -s], [s, c]])
+        
+        verts_arr = np.array(verts)
+        rotated = verts_arr @ rot_matrix.T + np.array([x, y])
+        
+        self.robot_triangle.set_xy(rotated)
+        self._robot_pos = (x, y)
+        self.ax.figure.canvas.draw_idle()
+
+    def append_trail(self, x, y):
+        """
+        Purpose: Extends the red trail by one point.
+        Inputs: x (float), y (float).
+        Outputs: None.
+        Raises: None.
+        """
+        xs, ys = self.trail_line.get_data()
+        xs = np.append(xs, x)
+        ys = np.append(ys, y)
+        self.trail_line.set_data(xs, ys)
+        self.ax.figure.canvas.draw_idle()
+
+    def reset_trail(self):
+        """
+        Purpose: Clears the red trail.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.trail_line.set_data([], [])
+        self.ax.figure.canvas.draw_idle()
+
+    def set_readout(self, r, angle_rad):
+        """
+        Purpose: Updates the polar readout text below the robot.
+        Inputs: r (float), angle_rad (float).
+        Outputs: None.
+        Raises: None.
+        """
+        angle_deg = np.rad2deg(angle_rad)
+        text = f"r: {r:.2f}\nθ: {angle_deg:.1f}°"
+        self.readout_text.set_text(text)
+        
+        # Position below the robot
+        # We need the robot position. We can infer it from the triangle or store it.
+        # For now, let's assume we update the position in set_robot and store it.
+        if hasattr(self, '_robot_pos'):
+            x, y = self._robot_pos
+            offset = self.cell_size * 0.8
+            self.readout_text.set_position((x, y - offset))
+            
+        self.ax.figure.canvas.draw_idle()
+
+    def set_robot_pos(self, x, y):
+        """Helper to store robot position for readout."""
+        self._robot_pos = (x, y)
+
+
+----- tests\test_render_map.py -----
+import unittest
+import os
+import json
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
+from render_map import MapView
+from world import World
+
+class TestMapView(unittest.TestCase):
+    def setUp(self):
+        config_path = os.path.join(os.path.dirname(__file__), '..', 'config.json')
+        with open(config_path, 'r') as f:
+            self.config = json.load(f)
+        self.world = World(self.config)
+        self.fig, self.ax = plt.subplots()
+        self.view = MapView(self.ax, self.world, self.config)
+
+    def tearDown(self):
+        plt.close(self.fig)
+
+    def test_obstacle_patch(self):
+        # Find the rectangle patch
+        rects = [p for p in self.ax.patches if isinstance(p, plt.Rectangle)]
+        self.assertTrue(len(rects) >= 1)
+        # Check one of them corresponds to the obstacle
+        # The obstacle is black
+        obs_rect = [r for r in rects if r.get_facecolor()[0] == 0.0][0]
+        
+        # Verify position and size roughly match config
+        c_col, c_row = self.config['obstacle']['center']
+        size = self.config['obstacle']['size']
+        cell_size = self.config['grid']['cell_size']
+        
+        cx = (c_col + 0.5) * cell_size
+        cy = (c_row + 0.5) * cell_size
+        half_w = (size / 2.0) * cell_size
+        
+        self.assertAlmostEqual(obs_rect.get_x(), cx - half_w)
+        self.assertAlmostEqual(obs_rect.get_y(), cy - half_w)
+        self.assertAlmostEqual(obs_rect.get_width(), 2 * half_w)
+        self.assertAlmostEqual(obs_rect.get_height(), 2 * half_w)
+
+    def test_draw_path_replaces(self):
+        cells = [(1, 1), (2, 2), (3, 3)]
+        self.view.draw_path(cells)
+        xs, ys = self.view.path_line.get_data()
+        self.assertEqual(len(xs), 3)
+        
+        # Draw again with different path
+        cells2 = [(1, 1), (10, 10)]
+        self.view.draw_path(cells2)
+        xs2, ys2 = self.view.path_line.get_data()
+        self.assertEqual(len(xs2), 2)
+        
+        # Ensure we didn't accumulate
+        self.assertNotEqual(len(xs), len(xs2))
+
+    def test_draw_path_invalid(self):
+        with self.assertRaises(ValueError):
+            self.view.draw_path([(1, 1)])
+
+    def test_trail_append_reset(self):
+        self.view.append_trail(1, 1)
+        xs, ys = self.view.trail_line.get_data()
+        self.assertEqual(len(xs), 1)
+        
+        self.view.append_trail(2, 2)
+        xs, ys = self.view.trail_line.get_data()
+        self.assertEqual(len(xs), 2)
+        
+        self.view.reset_trail()
+        xs, ys = self.view.trail_line.get_data()
+        self.assertEqual(len(xs), 0)
+
+    def test_robot_triangle_vertices(self):
+        # Check that robot color is from config (no fallback)
+        expected_color = mcolors.to_rgba(self.config['colors']['robot'])
+        self.assertEqual(self.view.robot_triangle.get_facecolor(), expected_color)
+        
+        self.view.set_robot(1.0, 1.0, 0.0)
+        verts = self.view.robot_triangle.get_xy()
+        self.assertEqual(len(verts), 3)
+        
+        # Check rotation
+        self.view.set_robot(1.0, 1.0, 1.57) # 90 degrees
+        verts_rot = self.view.robot_triangle.get_xy()
+        # The triangle should have rotated
+        # Simple check: vertices should be different
+        self.assertFalse((verts == verts_rot).all())
+
+    def test_readout_text(self):
+        # Mock robot position for readout placement
+        self.view._robot_pos = (1.0, 1.0)
+        self.view.set_readout(5.0, 0.5)
+        text = self.view.readout_text.get_text()
+        self.assertIn("5.00", text)
+        self.assertIn("28.6", text) # 0.5 rad is approx 28.6 deg
+
+    def test_resize_after_path(self):
+        """Test that resizing after drawing a path keeps grid limits and aspect."""
+        cells = [(1, 1), (2, 2), (3, 3)]
+        self.view.draw_path(cells)
+        
+        # Simulate resize
+        self.view._on_resize(None)
+        
+        # Check limits
+        width = self.config['grid']['cols'] * self.config['grid']['cell_size']
+        height = self.config['grid']['rows'] * self.config['grid']['cell_size']
+        xmin, xmax = self.ax.get_xlim()
+        ymin, ymax = self.ax.get_ylim()
+        
+        self.assertAlmostEqual(xmin, 0)
+        self.assertAlmostEqual(xmax, width)
+        self.assertAlmostEqual(ymin, 0)
+        self.assertAlmostEqual(ymax, height)
+        
+        # Check aspect
+        aspect = self.ax.get_aspect()
+        # get_aspect can return 'equal' or 1.0
+        self.assertIn(aspect, ['equal', 1.0, 1])
+
+    def test_resize_without_path(self):
+        """Test that resizing without a path drawn works and keeps grid limits."""
+        # No path drawn yet
+        
+        # Simulate resize
+        self.view._on_resize(None)
+        
+        # Check limits
+        width = self.config['grid']['cols'] * self.config['grid']['cell_size']
+        height = self.config['grid']['rows'] * self.config['grid']['cell_size']
+        xmin, xmax = self.ax.get_xlim()
+        ymin, ymax = self.ax.get_ylim()
+        
+        self.assertAlmostEqual(xmin, 0)
+        self.assertAlmostEqual(xmax, width)
+        self.assertAlmostEqual(ymin, 0)
+        self.assertAlmostEqual(ymax, height)
+        
+        # Check aspect
+        aspect = self.ax.get_aspect()
+        self.assertIn(aspect, ['equal', 1.0, 1])
+
+if __name__ == '__main__':
+    unittest.main()

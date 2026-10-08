@@ -83,7 +83,7 @@ class MapView:
             width = x_max - x_min
             height = y_max - y_min
         else:
-            raise KeyError("Obstacle configuration missing 'center'/'size' or 'min_col'/'max_col'")
+            raise KeyError("config.json: la section 'obstacle' doit contenir 'center' et 'size', ou 'min_col', 'max_col', 'min_row' et 'max_row'")
 
         rect = plt.Rectangle((x_min, y_min), width, height, 
                              facecolor=self.colors['obstacle'], edgecolor=self.colors['obstacle_edge'])
@@ -140,7 +140,7 @@ class MapView:
         config_verts = self.config['robot']['vertices']
         verts = [(vx * self.cell_size, vy * self.cell_size) for vx, vy in config_verts]
         
-        theta = np.deg2rad(heading_rad)
+        theta = heading_rad  # deja en radians
         c, s = np.cos(theta), np.sin(theta)
         rot_matrix = np.array([[c, -s], [s, c]])
         

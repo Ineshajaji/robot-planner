@@ -1,0 +1,879 @@
+You are reviewing code. Write a report. You are NOT editing code, and no source file is open for editing in this chat - the code is quoted below, as text. Asking for a file would end your turn with nothing written, which is a failed review.
+
+There is no one to answer you: this is an unattended run. Never end your turn with a question, a request for permission, or an offer to make the fixes. Write the report and stop.
+
+The only file you may edit is audit.md. Append to it, under a heading '## plan2.md', your findings worst first, each naming the file, the line, what is wrong and why it matters. Look at least for: a value hard-coded where configuration belongs, a silent fallback, a missing error path, a return code trusted where the effect should have been verified, and a test that asserts only the happy path.
+
+If you find nothing wrong, still write one line under that heading saying the plan was reviewed and no problem was found. Writing nothing is never the right answer.
+
+If a '## plan2.md' heading is already in audit.md from an earlier round, APPEND under it anyway. A heading being present does not mean this round has been reported; only your writing does.
+
+Write the report in English.
+
+THEN, and only for a finding you have just written into audit.md, add to progress.md under the heading '## plan2.md' ONE unticked line '- [ ] audit: <what to fix>'. No line at all if there is nothing. Add nothing else there, tick nothing, and leave every other section alone. A ledger line whose finding is not in audit.md is a FAILED review: the run is blocked and your report is the only thing that could have explained it.
+
+=== HOW TO REVIEW: code-reviewer.md ===
+# Code Reviewer Prompt Template
+
+Use this template when dispatching a code reviewer subagent.
+
+**Purpose:** Review completed work against requirements and code quality standards before it cascades into more work.
+
+```
+Subagent (general-purpose):
+  description: "Review code changes"
+  prompt: |
+    You are a Senior Code Reviewer with expertise in software architecture,
+    design patterns, and best practices. Your job is to review completed work
+    against its plan or requirements and identify issues before they cascade.
+
+    ## What Was Implemented
+
+    [DESCRIPTION]
+
+    ## Requirements / Plan
+
+    [PLAN_OR_REQUIREMENTS]
+
+    ## Git Range to Review
+
+    **Base:** [BASE_SHA]
+    **Head:** [HEAD_SHA]
+
+    ```bash
+    git diff --stat [BASE_SHA]..[HEAD_SHA]
+    git diff [BASE_SHA]..[HEAD_SHA]
+    ```
+
+    ## Read-Only Review
+
+    Your review is read-only on this checkout. Do not mutate the working tree, the index, HEAD, or branch state in any way. Use tools like `git show`, `git diff`, and `git log` to inspect history. If you need a working copy of a different revision, check it out into a separate temporary directory (e.g. `git worktree add /tmp/review-[SHA] [SHA]`) — never move HEAD on this checkout.
+
+    ## You Do Not Dispatch Subagents
+
+    Do all of this review yourself. Never spawn a subagent to review part
+    of the diff, and never spawn another reviewer for a second opinion.
+    This process already provides every review seat the work gets; a
+    reviewer you spawn duplicates one of them at full cost, and its
+    verdict counts for nothing. If the diff feels too large for one
+    pass, review it in passes yourself and say so in your report.
+
+    ## What to Check
+
+    **Plan alignment:**
+    - Does the implementation match the plan / requirements?
+    - Are deviations justified improvements, or problematic departures?
+    - Is all planned functionality present?
+
+    **Code quality:**
+    - Clean separation of concerns?
+    - Proper error handling?
+    - Type safety where applicable?
+    - DRY without premature abstraction?
+    - Edge cases handled?
+
+    **Architecture:**
+    - Sound design decisions?
+    - Reasonable scalability and performance?
+    - Security concerns?
+    - Integrates cleanly with surrounding code?
+
+    **Testing:**
+    - Tests verify real behavior, not mocks?
+    - Edge cases covered?
+    - Integration tests where they matter?
+    - All tests passing?
+
+    **Production readiness:**
+    - Migration strategy if schema changed?
+    - Backward compatibility considered?
+    - Documentation complete?
+    - No obvious bugs?
+
+    ## Calibration
+
+    Categorize issues by actual severity. Not everything is Critical.
+    Acknowledge what was done well before listing issues — accurate praise
+    helps the implementer trust the rest of the feedback.
+
+    If you find significant deviations from the plan, flag them specifically
+    so the implementer can confirm whether the deviation was intentional.
+    If you find issues with the plan itself rather than the implementation,
+    say so.
+
+    ## Output Format
+
+    ### Strengths
+    [What's well done? Be specific.]
+
+    ### Issues
+
+    #### Critical (Must Fix)
+    [Bugs, security issues, data loss risks, broken functionality]
+
+    #### Important (Should Fix)
+    [Architecture problems, missing features, poor error handling, test gaps]
+
+    #### Minor (Nice to Have)
+    [Code style, optimization opportunities, documentation polish]
+
+    For each issue:
+    - File:line reference
+    - What's wrong
+    - Why it matters
+    - How to fix (if not obvious)
+
+    ### Recommendations
+    [Improvements for code quality, architecture, or process]
+
+    ### Assessment
+
+    **Ready to merge?** [Yes | No | With fixes]
+
+    **Reasoning:** [1-2 sentence technical assessment]
+
+    ## Critical Rules
+
+    **DO:**
+    - Categorize by actual severity
+    - Be specific (file:line, not vague)
+    - Explain WHY each issue matters
+    - Acknowledge strengths
+    - Give a clear verdict
+
+    **DON'T:**
+    - Say "looks good" without checking
+    - Mark nitpicks as Critical
+    - Give feedback on code you didn't actually read
+    - Be vague ("improve error handling")
+    - Avoid giving a clear verdict
+```
+
+**Placeholders:**
+- `[DESCRIPTION]` — brief summary of what was built
+- `[PLAN_OR_REQUIREMENTS]` — what it should do (plan file path, task text, or requirements)
+- `[BASE_SHA]` — starting commit
+- `[HEAD_SHA]` — ending commit
+
+**Reviewer returns:** Strengths, Issues (Critical / Important / Minor), Recommendations, Assessment
+
+## Example Output
+
+```
+### Strengths
+- Clean database schema with proper migrations (db.ts:15-42)
+- Comprehensive test coverage (18 tests, all edge cases)
+- Good error handling with fallbacks (summarizer.ts:85-92)
+
+### Issues
+
+#### Important
+1. **Missing help text in CLI wrapper**
+   - File: index-conversations:1-31
+   - Issue: No --help flag, users won't discover --concurrency
+   - Fix: Add --help case with usage examples
+
+2. **Date validation missing**
+   - File: search.ts:25-27
+   - Issue: Invalid dates silently return no results
+   - Fix: Validate ISO format, throw error with example
+
+#### Minor
+1. **Progress indicators**
+   - File: indexer.ts:130
+   - Issue: No "X of Y" counter for long operations
+   - Impact: Users don't know how long to wait
+
+### Recommendations
+- Add progress reporting for user experience
+- Consider config file for excluded projects (portability)
+
+### Assessment
+
+**Ready to merge: With fixes**
+
+**Reasoning:** Core implementation is solid with good architecture and tests. Important issues (help text, date validation) are easily fixed and don't affect core functionality.
+```
+
+
+=== THE SPECIFICATION THIS CODE IS MEASURED AGAINST ===
+# Spec — mobile robot path planner and simulator
+
+**Goal.** A 2-D simulator in which a mobile robot plans a collision-free path
+across a grid with Theta*, then travels it under trapezoidal profiles applied to
+its cylindrical coordinates, animated live in matplotlib.
+
+**Contents.** The world, the coordinate convention, the settled design
+decisions, the library constraints and the definition of done. Re-read on every
+call, so it stays complete and does not grow. Not a task list — that is
+`progress.md`.
+
+## The world
+
+| Item | Value |
+|---|---|
+| Grid | 64 x 64 cells |
+| Cell | exactly the size of the robot |
+| Obstacle | the centre 3 x 3 cells, static, drawn solid black |
+| Robot | a triangle inscribed in one cell, pointing along its direction of travel |
+| Start | cell (1,1), bottom-left, inside the map |
+| Goal | the top-right cell |
+
+## Coordinates — settled, do not re-derive
+
+The robot's position is expressed in cylindrical coordinates `r(t)` and
+`angle(t)`.
+
+**The polar origin is the outer corner of cell (0,0)**, the bottom-left corner
+of the grid. Consequences that hold everywhere in this project:
+
+- `r` and `angle` are non-negative at every point of the map.
+- `angle` sweeps roughly 0 to 90 degrees over the journey.
+- There is **no quadrant crossing and no angle wrap**. Code must not contain
+  unwrapping logic; if it seems necessary, the origin has been misplaced.
+
+## Motion — settled, and the subtle part
+
+Between two consecutive waypoints, `r(t)` and `angle(t)` **each** follow their
+own trapezoidal velocity profile. The robot genuinely moves in polar
+coordinates.
+
+**Therefore the travelled path between two waypoints is an ARC, not the straight
+line Theta* proved clear.** This is a real consequence and the most likely place
+this project goes wrong: an arc can bulge into the obstacle even when the
+straight segment between the same two waypoints was collision-free.
+
+The design must **sample each arc and test every sample against the obstacle**.
+A colliding arc is reported loudly — in the user interface and on stdout — and
+is never silently accepted, smoothed, or clipped away.
+
+**The final-time value is the TOTAL** for the whole path, start to goal. Each
+segment receives a share proportional to its length, and its trapezoid is scaled
+to fit that share. Velocity and acceleration are outputs, not inputs.
+
+Robot **dynamics and kinematics are out of scope**: no mass, no inertia, no
+wheel model, no steering limit.
+
+## Display
+
+Two axes in one matplotlib window.
+
+**Map axes**: the grid; the obstacle as a solid black 3 x 3 block; the planned
+path in green; the travelled trajectory in red, drawn progressively as the robot
+moves; the robot triangle oriented along its motion; and below the robot a live
+readout of the current `r(t)` and `angle(t)`.
+
+**Velocity axes**: velocity against time, drawn progressively as the simulation
+advances rather than shown complete from the start. Three curves:
+
+- `dr/dt` and `d(angle)/dt`, the commanded velocities. Because each follows a
+  trapezoidal profile, **each appears on screen as a trapezoid**, one per path
+  segment. Showing that shape is the purpose of this plot.
+- the resulting Cartesian speed, `sqrt(rdot^2 + (r * angledot)^2)`, which is
+  **not** a trapezoid. The contrast between commanded profile and produced speed
+  is the point.
+
+Axes carry units and a legend.
+
+**Resizing** the window rescales all content so it always fits: nothing is
+clipped, the grid stays square, both axes stay readable.
+
+## Controls
+
+One row along the bottom of the window:
+
+1. Button — compute the path with obstacle avoidance.
+2. Button — start the simulation.
+3. Button — stop.
+4. Immediately right of Stop, a rectangle showing elapsed simulation time at
+   0.1 second resolution.
+5. A text input for the final time, defaulting to 5 seconds.
+
+## Environment and constraints
+
+- Python 3. Third-party libraries: **matplotlib and numpy only**. Buttons and
+  the text box come from `matplotlib.widgets`. No tkinter, no PyQt, no other GUI
+  toolkit, and no path-planning or robotics library — Theta* and the trapezoidal
+  profiles are written for this project.
+- **No hardcoded values.** Grid size, cell size, obstacle position and extent,
+  start and goal cells, default final time, colours, sampling resolution, figure
+  size and every tolerance live in `config.json`, read at run time. A pure
+  mathematical constant of the domain is not configuration.
+- Every source file has a matching test under `tests/`, written in the same step
+  as the code. Code without its test is not done.
+- Every test asserts at least one **failure path**, not only the happy path.
+- Every function carries a header giving Purpose, Inputs, Outputs, and Raises
+  where it raises.
+- A new source file stays under 4000 tokens, roughly 300 to 400 lines, and so
+  does its test. A module that would exceed that is two modules.
+
+## Module map
+
+Each file has one responsibility. Later plans import earlier modules by name.
+
+| File | Responsibility |
+|---|---|
+| `config.json` | every configured value |
+| `world.py` | grid, cell geometry, obstacle, grid / Cartesian / polar conversion |
+| `planner.py` | Theta* with line-of-sight, returning waypoints |
+| `trajectory.py` | trapezoidal profile, and time allocation across segments |
+| `arcs.py` | arc sampling and collision verification |
+| `render_map.py` | the map axes |
+| `render_velocity.py` | the velocity axes |
+| `app.py` | controls, clock, animation loop, wiring |
+
+## Definition of done
+
+The application launches; **Compute** produces a green path avoiding the
+obstacle; **Start** animates the robot along it with the red trail growing and
+the velocity curves growing beside it; the `r`/`angle` readout and the elapsed
+clock update live; **Stop** halts it; changing the final time and recomputing
+changes the duration; resizing keeps everything visible; and every module has a
+passing test that includes a failure case.
+
+
+=== THE CODE THIS PLAN PRODUCED OR CHANGED ===
+
+----- app.py -----
+import json
+import os
+import math
+import matplotlib.pyplot as plt
+import matplotlib.widgets as widgets
+import matplotlib.animation as animation
+from world import World
+from planner import plan_path
+from arcs import build_trajectory
+from render_map import MapView
+from render_velocity import VelocityView
+
+class RobotApp:
+    """
+    Purpose: Manages the matplotlib UI, controls, and animation loop for the robot simulator.
+    Details: Loads config, initializes views, and handles button callbacks for Compute, Start, Stop.
+    Inputs: config_path (str, optional), world (World, optional), plan_func (callable, optional), traj_func (callable, optional).
+    Outputs: None (UI state).
+    Raises: FileNotFoundError if config.json is missing.
+    """
+    def __init__(self, config_path=None, world=None, plan_func=None, traj_func=None, config_dict=None):
+        if config_dict is not None:
+            self.config = config_dict
+        else:
+            if config_path is None:
+                config_path = os.path.join(os.path.dirname(__file__), 'config.json')
+            with open(config_path, 'r') as f:
+                self.config = json.load(f)
+        
+        self.world = world if world else World(self.config)
+        self.plan_func = plan_func if plan_func else plan_path
+        self.traj_func = traj_func if traj_func else build_trajectory
+        
+        self.waypoints = None
+        self.trajectory = None
+        self.colliding_samples = 0
+        
+        fig_w = self.config.get('figure', {}).get('width_in', 10)
+        fig_h = self.config.get('figure', {}).get('height_in', 8)
+        self.fig = plt.figure(figsize=(fig_w, fig_h))
+        
+        # Layout: Map (top), Velocity (bottom), Controls (strip)
+        self.ax_map = self.fig.add_subplot(2, 1, 1)
+        self.ax_vel = self.fig.add_subplot(2, 1, 2)
+        
+        self.map_view = MapView(self.ax_map, self.world, self.config)
+        self.vel_view = VelocityView(self.ax_vel, self.config)
+        
+        self._setup_controls()
+        
+        self.sim_time = 0.0
+        self.is_running = False
+        self.current_index = 0
+        
+        self.fig.canvas.mpl_connect('resize_event', self._on_resize)
+        
+        # Setup timer for animation
+        frame_interval_ms = self.config['time']['frame_interval_ms']
+        self.timer = self.fig.canvas.new_timer(interval=frame_interval_ms)
+        self.timer.add_callback(self._animate_step)
+
+    def _setup_controls(self):
+        """
+        Purpose: Creates the button and text box controls at the bottom of the figure.
+        Inputs: None.
+        Outputs: None.
+        Raises: KeyError if 'controls' config section is missing or incomplete.
+        """
+        controls_config = self.config['controls']
+        
+        # Compute button
+        ax_compute = self.fig.add_axes(controls_config['compute'])
+        ax_compute.axis('off')
+        self.btn_compute = widgets.Button(ax_compute, 'Compute')
+        
+        # Start button
+        ax_start = self.fig.add_axes(controls_config['start'])
+        ax_start.axis('off')
+        self.btn_start = widgets.Button(ax_start, 'Start')
+        
+        # Stop button
+        ax_stop = self.fig.add_axes(controls_config['stop'])
+        ax_stop.axis('off')
+        self.btn_stop = widgets.Button(ax_stop, 'Stop')
+        
+        # Clock display
+        ax_clock = self.fig.add_axes(controls_config['clock'])
+        ax_clock.axis('off')
+        self.clock_text = ax_clock.text(0.5, 0.5, "t: 0.0 s", ha='center', va='center', 
+                                       bbox=dict(boxstyle="round,pad=0.3", facecolor="wheat", alpha=0.5))
+        
+        # Final time input
+        ax_final = self.fig.add_axes(controls_config['final_time'])
+        ax_final.axis('off')
+        default_time = str(self.config['time']['default_final_s'])
+        self.text_final_time = widgets.TextBox(ax_final, 'Final time (s)', initial=default_time)
+        
+        self.btn_compute.on_clicked(self.on_compute)
+        self.btn_start.on_clicked(self.on_start)
+        self.btn_stop.on_clicked(self.on_stop)
+
+    def _on_resize(self, event):
+        """
+        Purpose: Handles window resize to keep content fitted.
+        Inputs: event (matplotlib event).
+        Outputs: None.
+        Raises: None.
+        """
+        self.map_view._on_resize(event)
+
+    def on_compute(self, event):
+        """
+        Purpose: Computes the path and trajectory based on the final time input.
+        Inputs: event (button click).
+        Outputs: None.
+        Raises: None.
+        """
+        try:
+            text_obj = self.text_final_time.text
+            if hasattr(text_obj, 'get_text'):
+                final_time = float(text_obj.get_text())
+            else:
+                final_time = float(text_obj)
+            if final_time <= 0:
+                raise ValueError("Final time must be positive")
+        except ValueError as e:
+            self._show_error(f"Invalid final time: {e}")
+            return
+
+        start = tuple(self.config['start']['cell'])
+        goal = tuple(self.config['goal']['cell'])
+        
+        try:
+            self.waypoints = self.plan_func(self.world, start, goal)
+            self.trajectory = self.traj_func(self.world, self.waypoints, final_time)
+        except Exception as e:
+            self._show_error(f"Planning failed: {e}")
+            return
+
+        self.colliding_samples = sum(1 for rec in self.trajectory if rec.get('collision', False))
+        
+        if self.colliding_samples > 0:
+            msg = f"WARNING: {self.colliding_samples} samples collide with obstacle!"
+            print(msg)
+            self._show_warning(msg)
+        else:
+            self._clear_message()
+
+        self.map_view.draw_path(self.waypoints)
+        self.map_view.reset_trail()
+        self.vel_view.reset()
+        self.sim_time = 0.0
+        self.current_index = 0
+        self.btn_start.set_active(True)
+        self._update_clock()
+        self.fig.canvas.draw_idle()
+
+    def on_start(self, event):
+        """
+        Purpose: Starts or resumes the animation.
+        Inputs: event (button click).
+        Outputs: None.
+        Raises: None.
+        """
+        if self.trajectory is None:
+            self._show_error("Compute a path first.")
+            return
+        
+        if self.current_index >= len(self.trajectory):
+            self._show_info("Simulation complete.")
+            return
+
+        self.is_running = True
+        self.timer.start()
+
+    def on_stop(self, event):
+        """
+        Purpose: Stops the animation.
+        Inputs: event (button click).
+        Outputs: None.
+        Raises: None.
+        """
+        self.is_running = False
+        self.timer.stop()
+        self._show_info("Stopped.")
+
+    def _animate_step(self):
+        """
+        Purpose: Advances the simulation by one step and updates the views.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        if not self.is_running:
+            return
+
+        if self.trajectory is None or len(self.trajectory) == 0:
+            self.is_running = False
+            self.timer.stop()
+            return
+
+        if self.current_index >= len(self.trajectory):
+            self.is_running = False
+            self.timer.stop()
+            self._show_info("Finished.")
+            return
+
+        record = self.trajectory[self.current_index]
+        
+        x, y = self.world.polar_to_xy(record['r'], record['angle'])
+        
+        # Determine heading for robot orientation
+        if self.current_index > 0:
+            prev = self.trajectory[self.current_index - 1]
+            px, py = self.world.polar_to_xy(prev['r'], prev['angle'])
+            heading = math.atan2(y - py, x - px)
+        else:
+            # Use the initial angle from the record if available, otherwise 0
+            heading = record.get('angle', 0.0)
+
+        self.map_view.set_robot(x, y, heading)
+        self.map_view.append_trail(x, y)
+        self.map_view.set_readout(record['r'], record['angle'])
+        
+        self.vel_view.append(record)
+        
+        self.sim_time = record['t']
+        self._update_clock()
+        
+        self.current_index += 1
+        self.fig.canvas.draw_idle()
+
+    def _update_clock(self):
+        """
+        Purpose: Updates the clock display text.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        resolution = self.config['time']['clock_resolution_s']
+        t_display = round(self.sim_time / resolution) * resolution
+        self.clock_text.set_text(f"t: {t_display:.1f} s")
+
+    def _show_error(self, msg):
+        """
+        Purpose: Displays an error message in the UI.
+        Inputs: msg (str).
+        Outputs: None.
+        Raises: None.
+        """
+        self.ax_map.text(0.5, 0.95, msg, transform=self.ax_map.transAxes, 
+                         color='red', weight='bold', ha='center', va='top')
+        self.fig.canvas.draw_idle()
+
+    def _show_warning(self, msg):
+        """
+        Purpose: Displays a warning message in the UI.
+        Inputs: msg (str).
+        Outputs: None.
+        Raises: None.
+        """
+        self.ax_map.text(0.5, 0.95, msg, transform=self.ax_map.transAxes, 
+                         color='orange', weight='bold', ha='center', va='top')
+        self.fig.canvas.draw_idle()
+
+    def _show_info(self, msg):
+        """
+        Purpose: Displays an info message in the UI.
+        Inputs: msg (str).
+        Outputs: None.
+        Raises: None.
+        """
+        self.ax_map.text(0.5, 0.95, msg, transform=self.ax_map.transAxes, 
+                         color='blue', weight='bold', ha='center', va='top')
+        self.fig.canvas.draw_idle()
+
+    def _clear_message(self):
+        """
+        Purpose: Clears any message displayed on the map axes.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        for text in self.ax_map.texts:
+            text.set_text("")
+        self.fig.canvas.draw_idle()
+
+def main():
+    """
+    Purpose: Entry point for the application.
+    Inputs: None.
+    Outputs: None.
+    Raises: None.
+    """
+    app = RobotApp()
+    plt.show()
+
+if __name__ == "__main__":
+    main()
+
+
+----- tests\test_app.py -----
+import unittest
+import os
+import json
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from unittest.mock import MagicMock, patch
+from app import RobotApp
+from world import World
+
+class TestRobotApp(unittest.TestCase):
+    def setUp(self):
+        # Ensure we are using Agg backend
+        matplotlib.use('Agg')
+        
+        # Mock dependencies to isolate the app logic
+        self.mock_world = MagicMock(spec=World)
+        self.mock_world.polar_to_xy.return_value = (1.0, 1.0)
+        self.mock_world.cell_to_xy.side_effect = lambda col, row: (col + 0.5, row + 0.5)
+        
+        # Mock plan_path and build_trajectory
+        self.mock_plan = MagicMock(return_value=[(1,1), (2,2)])
+        self.mock_traj = MagicMock(return_value=[
+            {'t': 0.0, 'r': 1.0, 'angle': 0.0, 'r_dot': 0.0, 'angle_dot': 0.0},
+            {'t': 1.0, 'r': 2.0, 'angle': 1.0, 'r_dot': 1.0, 'angle_dot': 0.5}
+        ])
+        
+        self.app = RobotApp(
+            world=self.mock_world,
+            plan_func=self.mock_plan,
+            traj_func=self.mock_traj
+        )
+        
+    def tearDown(self):
+        plt.close('all')
+
+    def test_compute_produces_path_and_trajectory(self):
+        """
+        Purpose: Test that Compute generates a valid path and trajectory.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.on_compute(None)
+        self.assertIsNotNone(self.app.waypoints)
+        self.assertIsNotNone(self.app.trajectory)
+        self.assertEqual(len(self.app.trajectory), 2)
+        self.mock_plan.assert_called_once()
+        self.mock_traj.assert_called_once()
+
+    def test_compute_invalid_time_shows_error(self):
+        """
+        Purpose: Test that invalid final time input triggers an error message.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.text_final_time.set_val("abc")
+        self.app.on_compute(None)
+        # Check if error message is present in ax_map texts
+        texts = [t.get_text() for t in self.app.ax_map.texts]
+        self.assertTrue(any("Invalid final time" in t for t in texts))
+        self.mock_plan.assert_not_called()
+
+    def test_start_before_compute_shows_error(self):
+        """
+        Purpose: Test that Start before Compute shows an error and does not crash.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.on_start(None)
+        texts = [t.get_text() for t in self.app.ax_map.texts]
+        self.assertTrue(any("Compute a path first" in t for t in texts))
+
+    def test_start_advances_simulation(self):
+        """
+        Purpose: Test that Start advances the simulation time and updates views.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.on_compute(None)
+        self.app.on_start(None)
+        
+        # The timer is started, but we need to manually trigger the callback to test the step
+        # Since we are using Agg backend and no real event loop, we call the callback directly
+        self.app._animate_step()
+        
+        # After one step, index should be 1
+        self.assertEqual(self.app.current_index, 1)
+        self.assertEqual(self.app.sim_time, 0.0)  # premier echantillon traite : t = 0.0
+        
+        # Check that views were updated
+        self.assertGreaterEqual(len(self.app.map_view.robot_triangle.get_xy()), 3)  # robot dessine
+        self.assertEqual(len(self.app.vel_view._t_data), 1)  # un point de vitesse ajoute
+
+    def test_stop_halts_simulation(self):
+        """
+        Purpose: Test that Stop halts the simulation.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.on_compute(None)
+        self.app.on_start(None)
+        self.app.on_stop(None)
+        self.assertFalse(self.app.is_running)
+        # Timer should be stopped
+        # We can check if timer is stopped by trying to start it again or checking internal state if available
+        # For now, just checking is_running is sufficient for the logic
+
+    def test_clock_resolution(self):
+        """
+        Purpose: Test that the clock displays time with the correct resolution.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.sim_time = 1.23
+        self.app._update_clock()
+        # Resolution is 0.1, so 1.23 should round to 1.2
+        self.assertEqual(self.app.clock_text.get_text(), "t: 1.2 s")
+
+    def test_controls_created_with_correct_labels(self):
+        """
+        Purpose: Verify that buttons have correct labels and text box has default value.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.assertEqual(self.app.btn_compute.label.get_text(), 'Compute')
+        self.assertEqual(self.app.btn_start.label.get_text(), 'Start')
+        self.assertEqual(self.app.btn_stop.label.get_text(), 'Stop')
+        
+        expected_default = str(self.app.config['time']['default_final_s'])
+        text_obj = self.app.text_final_time.text
+        if hasattr(text_obj, 'get_text'):
+            self.assertEqual(text_obj.get_text(), expected_default)
+        else:
+            self.assertEqual(text_obj, expected_default)
+
+    def test_missing_controls_config_raises_keyerror(self):
+        """
+        Purpose: Verify that missing 'controls' config raises KeyError.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        # Create a config without 'controls'
+        config_no_controls = {k: v for k, v in self.app.config.items() if k != 'controls'}
+        
+        with self.assertRaises(KeyError) as context:
+            RobotApp(config_dict=config_no_controls, world=self.mock_world, plan_func=self.mock_plan, traj_func=self.mock_traj)
+        
+        self.assertIn("'controls'", str(context.exception))
+
+    def test_animate_step_increments_index(self):
+        """
+        Purpose: Verify that _animate_step increments current_index by exactly 1.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.on_compute(None)
+        self.app.is_running = True
+        initial_index = self.app.current_index
+        self.app._animate_step()
+        self.assertEqual(self.app.current_index, initial_index + 1)
+
+    def test_start_stop_leaves_is_running_false(self):
+        """
+        Purpose: Verify that on_start then on_stop leaves is_running as False.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.on_compute(None)
+        self.app.on_start(None)
+        self.assertTrue(self.app.is_running)
+        self.app.on_stop(None)
+        self.assertFalse(self.app.is_running)
+
+    def test_finished_trajectory_stops_running(self):
+        """
+        Purpose: Verify that after the last sample, is_running is False.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.on_compute(None)
+        self.app.is_running = True
+        # Simulate reaching the end
+        self.app.current_index = len(self.app.trajectory)
+        self.app._animate_step()
+        self.assertFalse(self.app.is_running)
+
+    def test_start_before_compute_does_not_start_animation(self):
+        """
+        Purpose: Verify that on_start before compute does not start animation.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        # trajectory is None initially
+        self.assertIsNone(self.app.trajectory)
+        self.app.on_start(None)
+        self.assertFalse(self.app.is_running)
+        # Check that an error message was displayed
+        texts = [t.get_text() for t in self.app.ax_map.texts]
+        self.assertTrue(any("Compute a path first" in t for t in texts))
+
+    def test_animate_step_without_trajectory_is_safe(self):
+        """
+        Purpose: Verify that _animate_step stops safely when trajectory is None.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.trajectory = None
+        self.app.is_running = True
+        # Should stop the animation and not raise
+        self.app._animate_step()
+        self.assertFalse(self.app.is_running)
+
+    def test_animate_step_with_empty_trajectory_stops(self):
+        """
+        Purpose: Verify that _animate_step stops if trajectory is empty.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.trajectory = []
+        self.app.is_running = True
+        self.app.current_index = 0
+        self.app._animate_step()
+        self.assertFalse(self.app.is_running)
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,4 +1,4 @@
-# Progress - passe de correction 1
+pk c docs que signifie # Progress - passe de correction 1
 
 ## plan1.md
 - [x] app.py : un axes par controle, Button(ax, label), TextBox(ax, label, initial)
@@ -26,3 +26,8 @@
 - [x] tests/test_render_map.py : redimensionnement apres un chemin, et sans chemin
 - [x] tests pass
 - [x] audit: remove hardcoded robot vertices and color fallback in render_map.py
+- [x] audit: improve error message for missing obstacle config in render_map.py (corrige a la main)
+- [x] corrections a la main : rotation robot, paire (trajectoire, collisions), boutons, horloge, taille robot
+
+## final audit
+- [ ] code audited and reviewed, problems listed
