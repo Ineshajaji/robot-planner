@@ -114,5 +114,34 @@ class TestRobotApp(unittest.TestCase):
         # Resolution is 0.1, so 1.23 should round to 1.2
         self.assertEqual(self.app.clock_text.get_text(), "t: 1.2 s")
 
+    def test_controls_created_with_correct_labels(self):
+        """
+        Purpose: Verify that buttons have correct labels and text box has default value.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.assertEqual(self.app.btn_compute.label.get_text(), 'Compute')
+        self.assertEqual(self.app.btn_start.label.get_text(), 'Start')
+        self.assertEqual(self.app.btn_stop.label.get_text(), 'Stop')
+        
+        expected_default = str(self.app.config['time']['default_final_s'])
+        self.assertEqual(self.app.text_final_time.get_val(), expected_default)
+
+    def test_missing_controls_config_raises_keyerror(self):
+        """
+        Purpose: Verify that missing 'controls' config raises KeyError.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        # Create a config without 'controls'
+        config_no_controls = {k: v for k, v in self.app.config.items() if k != 'controls'}
+        
+        with self.assertRaises(KeyError) as context:
+            RobotApp(config_dict=config_no_controls, world=self.mock_world, plan_func=self.mock_plan, traj_func=self.mock_traj)
+        
+        self.assertIn("'controls'", str(context.exception))
+
 if __name__ == '__main__':
     unittest.main()

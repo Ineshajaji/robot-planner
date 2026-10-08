@@ -1,9 +1,9 @@
 # Progress - passe de correction 1
 
 ## plan1.md
-- [ ] app.py : un axes par controle, Button(ax, label), TextBox(ax, label, initial)
-- [ ] config.json : rectangles des controles, lus avec des cles explicites
-- [ ] tests/test_app.py : test de construction et test d'echec sur cle absente
+- [x] app.py : un axes par controle, Button(ax, label), TextBox(ax, label, initial)
+- [x] config.json : rectangles des controles, lus avec des cles explicites
+- [x] tests/test_app.py : test de construction et test d'echec sur cle absente
 
 ## plan2.md
 - [ ] app.py : minuteur matplotlib, un echantillon par appel, sans recursion ni pause

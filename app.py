@@ -17,12 +17,14 @@ class RobotApp:
     Outputs: None (UI state).
     Raises: FileNotFoundError if config.json is missing.
     """
-    def __init__(self, config_path=None, world=None, plan_func=None, traj_func=None):
-        if config_path is None:
-            config_path = os.path.join(os.path.dirname(__file__), 'config.json')
-        
-        with open(config_path, 'r') as f:
-            self.config = json.load(f)
+    def __init__(self, config_path=None, world=None, plan_func=None, traj_func=None, config_dict=None):
+        if config_dict is not None:
+            self.config = config_dict
+        else:
+            if config_path is None:
+                config_path = os.path.join(os.path.dirname(__file__), 'config.json')
+            with open(config_path, 'r') as f:
+                self.config = json.load(f)
         
         self.world = world if world else World(self.config)
         self.plan_func = plan_func if plan_func else plan_path
@@ -56,31 +58,36 @@ class RobotApp:
         Purpose: Creates the button and text box controls at the bottom of the figure.
         Inputs: None.
         Outputs: None.
-        Raises: None.
+        Raises: KeyError if 'controls' config section is missing or incomplete.
         """
-        # We use a simple layout with buttons and a text box
-        # Since matplotlib widgets are limited, we'll place them using subplots or fixed positions
-        # For simplicity in this implementation, we'll add them to a dedicated axes or use figure coordinates
-        # However, the spec asks for a row along the bottom.
+        controls_config = self.config['controls']
         
-        # Let's create an axes for controls
-        self.ax_controls = self.fig.add_axes([0.1, 0.05, 0.8, 0.05])
-        self.ax_controls.axis('off')
-        # Define limits to help matplotlib with widget positioning
-        self.ax_controls.set_xlim(0, 1)
-        self.ax_controls.set_ylim(0, 1)
+        # Compute button
+        ax_compute = self.fig.add_axes(controls_config['compute'])
+        ax_compute.axis('off')
+        self.btn_compute = widgets.Button(ax_compute, 'Compute')
         
-        self.btn_compute = widgets.Button(self.ax_controls, (0.0, 0.1, 0.2, 0.8), 'Compute')
-        self.btn_start = widgets.Button(self.ax_controls, (0.25, 0.1, 0.2, 0.8), 'Start')
-        self.btn_stop = widgets.Button(self.ax_controls, (0.5, 0.1, 0.2, 0.8), 'Stop')
+        # Start button
+        ax_start = self.fig.add_axes(controls_config['start'])
+        ax_start.axis('off')
+        self.btn_start = widgets.Button(ax_start, 'Start')
+        
+        # Stop button
+        ax_stop = self.fig.add_axes(controls_config['stop'])
+        ax_stop.axis('off')
+        self.btn_stop = widgets.Button(ax_stop, 'Stop')
         
         # Clock display
-        self.clock_text = self.ax_controls.text(0.75, 0.5, "t: 0.0 s", ha='center', va='center', 
-                                               bbox=dict(boxstyle="round,pad=0.3", facecolor="wheat", alpha=0.5))
+        ax_clock = self.fig.add_axes(controls_config['clock'])
+        ax_clock.axis('off')
+        self.clock_text = ax_clock.text(0.5, 0.5, "t: 0.0 s", ha='center', va='center', 
+                                       bbox=dict(boxstyle="round,pad=0.3", facecolor="wheat", alpha=0.5))
         
         # Final time input
-        self.text_final_time = widgets.TextBox(self.ax_controls, (0.9, 0.1, 0.08, 0.8),
-                                              label="", val=str(self.config['time']['default_final_s']))
+        ax_final = self.fig.add_axes(controls_config['final_time'])
+        ax_final.axis('off')
+        default_time = str(self.config['time']['default_final_s'])
+        self.text_final_time = widgets.TextBox(ax_final, 'Final time (s)', initial=default_time)
         
         self.btn_compute.on_clicked(self.on_compute)
         self.btn_start.on_clicked(self.on_start)
