@@ -78,3 +78,5 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] app.py: animation loop advancing simulated time and redrawing both axes
 - [x] tests/test_app.py
 - [x] requirements.txt: declare any package this plan imports
+- [x] audit: Refactor app.py to remove blocking sleep and recursion, enable DI for testing
+- [x] audit: Update tests to use mocks for planner and trajectory builder

@@ -4,13 +4,31 @@ import json
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from unittest.mock import MagicMock, patch
 from app import RobotApp
+from world import World
 
 class TestRobotApp(unittest.TestCase):
     def setUp(self):
         # Ensure we are using Agg backend
         matplotlib.use('Agg')
-        self.app = RobotApp()
+        
+        # Mock dependencies to isolate the app logic
+        self.mock_world = MagicMock(spec=World)
+        self.mock_world.polar_to_xy.return_value = (1.0, 1.0)
+        
+        # Mock plan_path and build_trajectory
+        self.mock_plan = MagicMock(return_value=[(1,1), (2,2)])
+        self.mock_traj = MagicMock(return_value=[
+            {'t': 0.0, 'r': 1.0, 'angle': 0.0, 'rdot': 0.0, 'adot': 0.0},
+            {'t': 1.0, 'r': 2.0, 'angle': 1.0, 'rdot': 1.0, 'adot': 0.5}
+        ])
+        
+        self.app = RobotApp(
+            world=self.mock_world,
+            plan_func=self.mock_plan,
+            traj_func=self.mock_traj
+        )
         
     def tearDown(self):
         plt.close('all')
@@ -25,7 +43,9 @@ class TestRobotApp(unittest.TestCase):
         self.app.on_compute(None)
         self.assertIsNotNone(self.app.waypoints)
         self.assertIsNotNone(self.app.trajectory)
-        self.assertGreater(len(self.app.trajectory), 0)
+        self.assertEqual(len(self.app.trajectory), 2)
+        self.mock_plan.assert_called_once()
+        self.mock_traj.assert_called_once()
 
     def test_compute_invalid_time_shows_error(self):
         """
@@ -39,6 +59,7 @@ class TestRobotApp(unittest.TestCase):
         # Check if error message is present in ax_map texts
         texts = [t.get_text() for t in self.app.ax_map.texts]
         self.assertTrue(any("Invalid final time" in t for t in texts))
+        self.mock_plan.assert_not_called()
 
     def test_start_before_compute_shows_error(self):
         """
@@ -59,23 +80,16 @@ class TestRobotApp(unittest.TestCase):
         Raises: None.
         """
         self.app.on_compute(None)
-        initial_time = self.app.sim_time
-        self.app.is_running = True
-        # Run one step manually to avoid infinite loop in test
-        self.app._animate_step()
+        self.app.on_start(None)
         
-        # Since _animate_step loops, we need to be careful. 
-        # In the test, we can mock time.sleep or just check that current_index increased.
-        # However, _animate_step calls itself recursively. 
-        # For a unit test, it's better to refactor _animate_step to not be recursive 
-        # or to mock the sleep and recursion. 
-        # Given the current implementation in app.py, _animate_step will run until it finishes or is stopped.
-        # To test this safely, we should ideally stop it after one step.
+        # After one step (triggered by on_start -> _animate_step), index should be 1
+        self.assertEqual(self.app.current_index, 1)
+        self.assertEqual(self.app.sim_time, 1.0)
         
-        # Let's check if the simulation progressed at all.
-        # If the trajectory is short, it might have finished.
-        self.assertGreaterEqual(self.app.current_index, 1)
-        
+        # Check that views were updated
+        self.app.map_view.set_robot.assert_called()
+        self.app.vel_view.append.assert_called()
+
     def test_stop_halts_simulation(self):
         """
         Purpose: Test that Stop halts the simulation.

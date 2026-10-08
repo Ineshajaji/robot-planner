@@ -13,16 +13,21 @@ class RobotApp:
     """
     Purpose: Manages the matplotlib UI, controls, and animation loop for the robot simulator.
     Details: Loads config, initializes views, and handles button callbacks for Compute, Start, Stop.
-    Inputs: None (loads config.json from project root).
+    Inputs: config_path (str, optional), world (World, optional), plan_func (callable, optional), traj_func (callable, optional).
     Outputs: None (UI state).
     Raises: FileNotFoundError if config.json is missing.
     """
-    def __init__(self):
-        config_path = os.path.join(os.path.dirname(__file__), 'config.json')
+    def __init__(self, config_path=None, world=None, plan_func=None, traj_func=None):
+        if config_path is None:
+            config_path = os.path.join(os.path.dirname(__file__), 'config.json')
+        
         with open(config_path, 'r') as f:
             self.config = json.load(f)
         
-        self.world = World(self.config)
+        self.world = world if world else World(self.config)
+        self.plan_func = plan_func if plan_func else plan_path
+        self.traj_func = traj_func if traj_func else build_trajectory
+        
         self.waypoints = None
         self.trajectory = None
         self.colliding_samples = 0
@@ -98,7 +103,7 @@ class RobotApp:
         Raises: None.
         """
         try:
-            final_time = float(self.text_final_time.text)
+            final_time = float(self.text_final_time.get_val())
             if final_time <= 0:
                 raise ValueError("Final time must be positive")
         except ValueError as e:
@@ -109,8 +114,8 @@ class RobotApp:
         goal = tuple(self.config['goal']['cell'])
         
         try:
-            self.waypoints = plan_path(self.world, start, goal)
-            self.trajectory = build_trajectory(self.world, self.waypoints, final_time)
+            self.waypoints = self.plan_func(self.world, start, goal)
+            self.trajectory = self.traj_func(self.world, self.waypoints, final_time)
         except Exception as e:
             self._show_error(f"Planning failed: {e}")
             return
@@ -199,12 +204,6 @@ class RobotApp:
         
         self.current_index += 1
         self.fig.canvas.draw_idle()
-
-        # Simple timer for animation
-        import time
-        dt = 0.05 # 50ms per step for visual clarity
-        time.sleep(dt)
-        self._animate_step()
 
     def _update_clock(self):
         """
