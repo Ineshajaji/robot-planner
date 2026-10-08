@@ -70,16 +70,16 @@ class RobotApp:
         self.ax_controls.set_xlim(0, 1)
         self.ax_controls.set_ylim(0, 1)
         
-        self.btn_compute = widgets.Button(self.ax_controls, 'Compute', (0.0, 0.1, 0.2, 0.8))
-        self.btn_start = widgets.Button(self.ax_controls, 'Start', (0.25, 0.1, 0.2, 0.8))
-        self.btn_stop = widgets.Button(self.ax_controls, 'Stop', (0.5, 0.1, 0.2, 0.8))
+        self.btn_compute = widgets.Button(self.ax_controls, (0.0, 0.1, 0.2, 0.8), 'Compute')
+        self.btn_start = widgets.Button(self.ax_controls, (0.25, 0.1, 0.2, 0.8), 'Start')
+        self.btn_stop = widgets.Button(self.ax_controls, (0.5, 0.1, 0.2, 0.8), 'Stop')
         
         # Clock display
         self.clock_text = self.ax_controls.text(0.75, 0.5, "t: 0.0 s", ha='center', va='center', 
                                                bbox=dict(boxstyle="round,pad=0.3", facecolor="wheat", alpha=0.5))
         
         # Final time input
-        self.text_final_time = widgets.TextBox(self.ax_controls, (0.9, 0.1), 0.08, 0.8,
+        self.text_final_time = widgets.TextBox(self.ax_controls, (0.9, 0.1, 0.08, 0.8),
                                               label="", val=str(self.config['time']['default_final_s']))
         
         self.btn_compute.on_clicked(self.on_compute)
