@@ -17,8 +17,8 @@
 - [x] audit: add failure path tests for animation in test_app.py - tests sans trajectoire et trajectoire vide
 
 ## plan3.md
-- [ ] tests/test_arcs.py : arc (43,11)->(11,43) en collision alors que le segment droit est libre
-- [ ] tests/test_arcs.py : cas temoin sans collision
+- [x] tests/test_arcs.py : arc (43,11)->(11,43) en collision alors que le segment droit est libre
+- [x] tests/test_arcs.py : cas temoin sans collision
 
 ## plan4.md
 - [ ] render_map.py : _on_resize garde les limites de toute la grille et l'aspect carre

@@ -57,20 +57,35 @@ class TestArcs(unittest.TestCase):
             self.assertGreater(trajectory[i]['t'], trajectory[i-1]['t'])
 
     def test_trajectory_collision_bulge(self):
-        # Verify that an arc which passes through the obstacle is detected.
-        # We use (1, 1) to (62, 62). The straight line and the polar arc
-        # both intersect the central obstacle. This ensures verify_arc correctly
-        # identifies collisions on the sampled arc.
+        """
+        Purpose: Verify that an arc which bulges into the obstacle is detected,
+        even if the straight line segment between the endpoints is clear.
+        Details: Uses cells (43, 11) and (11, 43). Their centers are at similar
+        distance from the polar origin, creating an arc that passes near the
+        center where the obstacle is. The straight line between them does not
+        intersect the obstacle, but the arc does.
+        """
+        from planner import line_of_sight
         
-        waypoints = [(1, 1), (62, 62)]
+        cell_a = (43, 11)
+        cell_b = (11, 43)
+        
+        # 1. The straight line of sight should be clear
+        self.assertTrue(line_of_sight(self.world, cell_a, cell_b))
+        
+        # 2. But the arc should collide
         duration = 10.0
         samples = 100
-        arc = segment_arc(self.world, waypoints[0], waypoints[1], duration, samples)
+        arc = segment_arc(self.world, cell_a, cell_b, duration, samples)
         colliding = verify_arc(self.world, arc)
         self.assertGreater(len(colliding), 0)
 
     def test_trajectory_clear_arc(self):
-        waypoints = [(1, 1), (10, 10)]
+        """
+        Purpose: Verify that a short arc far from the obstacle is clear.
+        Details: Uses cells (5, 5) to (10, 5).
+        """
+        waypoints = [(5, 5), (10, 5)]
         total_time = 10.0
         trajectory, colliding = build_trajectory(self.world, waypoints, total_time)
         self.assertEqual(len(colliding), 0)
