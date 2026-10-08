@@ -94,10 +94,20 @@ class MapView:
         self.ax.set_aspect('equal')
 
     def _on_resize(self, event):
-        """Handles window resize to keep grid square."""
-        self._set_aspect()
-        self.ax.relim()
-        self.ax.autoscale_view()
+        """
+        Purpose: Handles window resize to keep the grid square and limits stable.
+        Details: Reapplies grid limits and aspect ratio instead of autoscaling,
+        which could otherwise clip the grid or change the aspect.
+        Inputs: event (matplotlib event, unused).
+        Outputs: None.
+        Raises: None.
+        """
+        width = self.grid_cols * self.cell_size
+        height = self.grid_rows * self.cell_size
+        self.ax.set_xlim(0, width)
+        self.ax.set_ylim(0, height)
+        self.ax.set_aspect('equal', adjustable='box')
+        self.ax.figure.canvas.draw_idle()
 
     def draw_path(self, cells):
         """

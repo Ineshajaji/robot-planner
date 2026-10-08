@@ -93,5 +93,51 @@ class TestMapView(unittest.TestCase):
         self.assertIn("5.00", text)
         self.assertIn("28.6", text) # 0.5 rad is approx 28.6 deg
 
+    def test_resize_after_path(self):
+        """Test that resizing after drawing a path keeps grid limits and aspect."""
+        cells = [(1, 1), (2, 2), (3, 3)]
+        self.view.draw_path(cells)
+        
+        # Simulate resize
+        self.view._on_resize(None)
+        
+        # Check limits
+        width = self.config['grid']['cols'] * self.config['grid']['cell_size']
+        height = self.config['grid']['rows'] * self.config['grid']['cell_size']
+        xmin, xmax = self.ax.get_xlim()
+        ymin, ymax = self.ax.get_ylim()
+        
+        self.assertAlmostEqual(xmin, 0)
+        self.assertAlmostEqual(xmax, width)
+        self.assertAlmostEqual(ymin, 0)
+        self.assertAlmostEqual(ymax, height)
+        
+        # Check aspect
+        aspect = self.ax.get_aspect()
+        # get_aspect can return 'equal' or 1.0
+        self.assertIn(aspect, ['equal', 1.0, 1])
+
+    def test_resize_without_path(self):
+        """Test that resizing without a path drawn works and keeps grid limits."""
+        # No path drawn yet
+        
+        # Simulate resize
+        self.view._on_resize(None)
+        
+        # Check limits
+        width = self.config['grid']['cols'] * self.config['grid']['cell_size']
+        height = self.config['grid']['rows'] * self.config['grid']['cell_size']
+        xmin, xmax = self.ax.get_xlim()
+        ymin, ymax = self.ax.get_ylim()
+        
+        self.assertAlmostEqual(xmin, 0)
+        self.assertAlmostEqual(xmax, width)
+        self.assertAlmostEqual(ymin, 0)
+        self.assertAlmostEqual(ymax, height)
+        
+        # Check aspect
+        aspect = self.ax.get_aspect()
+        self.assertIn(aspect, ['equal', 1.0, 1])
+
 if __name__ == '__main__':
     unittest.main()

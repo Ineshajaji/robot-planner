@@ -22,5 +22,5 @@
 - [x] tests pass
 
 ## plan4.md
-- [ ] render_map.py : _on_resize garde les limites de toute la grille et l'aspect carre
-- [ ] tests/test_render_map.py : redimensionnement apres un chemin, et sans chemin
+- [x] render_map.py : _on_resize garde les limites de toute la grille et l'aspect carre
+- [x] tests/test_render_map.py : redimensionnement apres un chemin, et sans chemin
