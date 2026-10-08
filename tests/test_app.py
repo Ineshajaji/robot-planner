@@ -210,5 +210,39 @@ class TestRobotApp(unittest.TestCase):
         texts = [t.get_text() for t in self.app.ax_map.texts]
         self.assertTrue(any("Compute a path first" in t for t in texts))
 
+    def test_animate_step_without_trajectory_is_safe(self):
+        """
+        Purpose: Verify that _animate_step does not crash when trajectory is None.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.trajectory = None
+        self.app.is_running = True
+        # Should return early without raising
+        self.app._animate_step()
+        self.assertFalse(self.app.is_running) # It stays false or becomes false? 
+        # Actually, if trajectory is None, it returns immediately. 
+        # is_running was set to True manually, but the logic `if not self.is_running or self.trajectory is None: return` 
+        # means it returns before changing is_running. 
+        # However, the requirement is just that it doesn't crash.
+        # Let's check if it stays True or if we expect it to be stopped.
+        # The code says: if not self.is_running or self.trajectory is None: return.
+        # So is_running remains True.
+        self.assertTrue(self.app.is_running)
+
+    def test_animate_step_with_empty_trajectory_stops(self):
+        """
+        Purpose: Verify that _animate_step stops if trajectory is empty.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.trajectory = []
+        self.app.is_running = True
+        self.app.current_index = 0
+        self.app._animate_step()
+        self.assertFalse(self.app.is_running)
+
 if __name__ == '__main__':
     unittest.main()

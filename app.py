@@ -210,7 +210,8 @@ class RobotApp:
             px, py = self.world.polar_to_xy(prev['r'], prev['angle'])
             heading = math.atan2(y - py, x - px)
         else:
-            heading = record.get('angle', 0) # Fallback
+            # Use the initial angle from the record if available, otherwise 0
+            heading = record.get('angle', 0.0)
 
         self.map_view.set_robot(x, y, heading)
         self.map_view.append_trail(x, y)
