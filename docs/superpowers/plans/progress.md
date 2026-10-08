@@ -6,6 +6,9 @@ harness which plan is current and which steps are done.
 **Contents.** Task lines only, pointing at `plan<N>.md` for the detail. Never a
 restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 `- [!]` audit raised an issue, with one line naming it.
+> Nuit du 2026-10-07 : seul plan1 a ete termine. Les defauts des plans 2 a 7
+> ont ete repris et corriges dans round1/ (voir round1/progress.md) puis a la main.
+> Application fonctionnelle
 
 ## plan1.md
 - [x] config.json with every configured value
