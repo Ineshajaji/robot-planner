@@ -80,3 +80,7 @@ restatement of a plan. Marks: `- [ ]` not done, `- [x]` done and audited clean,
 - [x] requirements.txt: declare any package this plan imports
 - [x] audit: Refactor app.py to remove blocking sleep and recursion, enable DI for testing
 - [x] audit: Update tests to use mocks for planner and trajectory builder
+- [!] tests - suite still failing (exit 1) after the fix loop
+
+## final audit
+- [x] code audited and reviewed, problems listed
