@@ -126,7 +126,7 @@ class TestRobotApp(unittest.TestCase):
         self.assertEqual(self.app.btn_stop.label.get_text(), 'Stop')
         
         expected_default = str(self.app.config['time']['default_final_s'])
-        self.assertEqual(self.app.text_final_time.get_val(), expected_default)
+        self.assertEqual(self.app.text_final_time.text.get_text(), expected_default)
 
     def test_missing_controls_config_raises_keyerror(self):
         """

@@ -110,7 +110,7 @@ class RobotApp:
         Raises: None.
         """
         try:
-            final_time = float(self.text_final_time.get_val())
+            final_time = float(self.text_final_time.text.get_text())
             if final_time <= 0:
                 raise ValueError("Final time must be positive")
         except ValueError as e:
