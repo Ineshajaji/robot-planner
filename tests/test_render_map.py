@@ -74,6 +74,9 @@ class TestMapView(unittest.TestCase):
         self.assertEqual(len(xs), 0)
 
     def test_robot_triangle_vertices(self):
+        # Check that robot color is from config (no fallback)
+        self.assertEqual(self.view.robot_triangle.get_facecolor(), self.config['colors']['robot'])
+        
         self.view.set_robot(1.0, 1.0, 0.0)
         verts = self.view.robot_triangle.get_xy()
         self.assertEqual(len(verts), 3)

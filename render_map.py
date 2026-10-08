@@ -35,7 +35,7 @@ class MapView:
         # Use np.empty((0, 2)) to satisfy matplotlib's shape requirement (N, 2)
         # closed=False is used to ensure get_xy() returns exactly the vertices provided (3 for a triangle)
         # as closed=True appends the first vertex, resulting in 4 points.
-        self.robot_triangle = patches.Polygon(np.empty((0, 2)), closed=False, facecolor=self.colors.get('robot', 'blue'), edgecolor='black')
+        self.robot_triangle = patches.Polygon(np.empty((0, 2)), closed=False, facecolor=self.colors['robot'], edgecolor='black')
         self.ax.add_patch(self.robot_triangle)
         
         # Readout text
@@ -86,7 +86,7 @@ class MapView:
             raise KeyError("Obstacle configuration missing 'center'/'size' or 'min_col'/'max_col'")
 
         rect = plt.Rectangle((x_min, y_min), width, height, 
-                             facecolor=self.colors['obstacle'], edgecolor='none')
+                             facecolor=self.colors['obstacle'], edgecolor=self.colors['obstacle_edge'])
         self.ax.add_patch(rect)
 
     def _set_aspect(self):
@@ -135,15 +135,10 @@ class MapView:
         Outputs: None.
         Raises: None.
         """
-        size = self.cell_size
         # Triangle vertices relative to center, pointing along +x initially
-        # Inscribed in cell: height = size, base = size
-        # Vertices: (size/2, 0), (-size/4, size/2), (-size/4, -size/2)
-        verts = [
-            (size / 2, 0),
-            (-size / 4, size / 2),
-            (-size / 4, -size / 2)
-        ]
+        # Vertices are defined in config as fractions of cell_size
+        config_verts = self.config['robot']['vertices']
+        verts = [(vx * self.cell_size, vy * self.cell_size) for vx, vy in config_verts]
         
         theta = np.deg2rad(heading_rad)
         c, s = np.cos(theta), np.sin(theta)
