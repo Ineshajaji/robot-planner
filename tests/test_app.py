@@ -16,12 +16,13 @@ class TestRobotApp(unittest.TestCase):
         # Mock dependencies to isolate the app logic
         self.mock_world = MagicMock(spec=World)
         self.mock_world.polar_to_xy.return_value = (1.0, 1.0)
+        self.mock_world.cell_to_xy.side_effect = lambda col, row: (col + 0.5, row + 0.5)
         
         # Mock plan_path and build_trajectory
         self.mock_plan = MagicMock(return_value=[(1,1), (2,2)])
         self.mock_traj = MagicMock(return_value=[
-            {'t': 0.0, 'r': 1.0, 'angle': 0.0, 'rdot': 0.0, 'adot': 0.0},
-            {'t': 1.0, 'r': 2.0, 'angle': 1.0, 'rdot': 1.0, 'adot': 0.5}
+            {'t': 0.0, 'r': 1.0, 'angle': 0.0, 'r_dot': 0.0, 'angle_dot': 0.0},
+            {'t': 1.0, 'r': 2.0, 'angle': 1.0, 'r_dot': 1.0, 'angle_dot': 0.5}
         ])
         
         self.app = RobotApp(
@@ -84,11 +85,11 @@ class TestRobotApp(unittest.TestCase):
         
         # After one step (triggered by on_start -> _animate_step), index should be 1
         self.assertEqual(self.app.current_index, 1)
-        self.assertEqual(self.app.sim_time, 1.0)
+        self.assertEqual(self.app.sim_time, 0.0)  # premier echantillon traite : t = 0.0
         
         # Check that views were updated
-        self.app.map_view.set_robot.assert_called()
-        self.app.vel_view.append.assert_called()
+        self.assertGreaterEqual(len(self.app.map_view.robot_triangle.get_xy()), 3)  # robot dessine
+        self.assertEqual(len(self.app.vel_view._t_data), 1)  # un point de vitesse ajoute
 
     def test_stop_halts_simulation(self):
         """
