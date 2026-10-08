@@ -212,24 +212,16 @@ class TestRobotApp(unittest.TestCase):
 
     def test_animate_step_without_trajectory_is_safe(self):
         """
-        Purpose: Verify that _animate_step does not crash when trajectory is None.
+        Purpose: Verify that _animate_step stops safely when trajectory is None.
         Inputs: None.
         Outputs: None.
         Raises: None.
         """
         self.app.trajectory = None
         self.app.is_running = True
-        # Should return early without raising
+        # Should stop the animation and not raise
         self.app._animate_step()
-        self.assertFalse(self.app.is_running) # It stays false or becomes false? 
-        # Actually, if trajectory is None, it returns immediately. 
-        # is_running was set to True manually, but the logic `if not self.is_running or self.trajectory is None: return` 
-        # means it returns before changing is_running. 
-        # However, the requirement is just that it doesn't crash.
-        # Let's check if it stays True or if we expect it to be stopped.
-        # The code says: if not self.is_running or self.trajectory is None: return.
-        # So is_running remains True.
-        self.assertTrue(self.app.is_running)
+        self.assertFalse(self.app.is_running)
 
     def test_animate_step_with_empty_trajectory_stops(self):
         """
