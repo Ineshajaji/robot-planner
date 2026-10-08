@@ -191,7 +191,12 @@ class RobotApp:
         Outputs: None.
         Raises: None.
         """
-        if not self.is_running or self.trajectory is None:
+        if not self.is_running:
+            return
+
+        if self.trajectory is None or len(self.trajectory) == 0:
+            self.is_running = False
+            self.timer.stop()
             return
 
         if self.current_index >= len(self.trajectory):
