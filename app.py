@@ -110,7 +110,11 @@ class RobotApp:
         Raises: None.
         """
         try:
-            final_time = float(self.text_final_time.text.get_text())
+            text_obj = self.text_final_time.text
+            if hasattr(text_obj, 'get_text'):
+                final_time = float(text_obj.get_text())
+            else:
+                final_time = float(text_obj)
             if final_time <= 0:
                 raise ValueError("Final time must be positive")
         except ValueError as e:
