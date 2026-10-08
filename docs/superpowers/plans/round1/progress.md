@@ -30,4 +30,4 @@ pk c docs que signifie # Progress - passe de correction 1
 - [x] corrections a la main : rotation robot, paire (trajectoire, collisions), boutons, horloge, taille robot
 
 ## final audit
-- [ ] code audited and reviewed, problems listed
+- [x] code audited and reviewed, problems listed (7 remarques dans audit.md, non bloquantes)
