@@ -4,6 +4,7 @@ import json
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
 from render_map import MapView
 from world import World
 
@@ -75,7 +76,8 @@ class TestMapView(unittest.TestCase):
 
     def test_robot_triangle_vertices(self):
         # Check that robot color is from config (no fallback)
-        self.assertEqual(self.view.robot_triangle.get_facecolor(), self.config['colors']['robot'])
+        expected_color = mcolors.to_rgba(self.config['colors']['robot'])
+        self.assertEqual(self.view.robot_triangle.get_facecolor(), expected_color)
         
         self.view.set_robot(1.0, 1.0, 0.0)
         verts = self.view.robot_triangle.get_xy()
