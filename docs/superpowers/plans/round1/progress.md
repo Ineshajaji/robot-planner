@@ -19,6 +19,7 @@
 ## plan3.md
 - [x] tests/test_arcs.py : arc (43,11)->(11,43) en collision alors que le segment droit est libre
 - [x] tests/test_arcs.py : cas temoin sans collision
+- [x] tests pass
 
 ## plan4.md
 - [ ] render_map.py : _on_resize garde les limites de toute la grille et l'aspect carre
