@@ -21,7 +21,8 @@
   "time": {
     "default_final_s": 5.0,
     "clock_resolution_s": 0.1,
-    "accel_fraction": 0.3
+    "accel_fraction": 0.3,
+    "frame_interval_ms": 50
   },
   "arc": {
     "samples_per_segment": 64

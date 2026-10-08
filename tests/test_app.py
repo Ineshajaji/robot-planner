@@ -83,7 +83,11 @@ class TestRobotApp(unittest.TestCase):
         self.app.on_compute(None)
         self.app.on_start(None)
         
-        # After one step (triggered by on_start -> _animate_step), index should be 1
+        # The timer is started, but we need to manually trigger the callback to test the step
+        # Since we are using Agg backend and no real event loop, we call the callback directly
+        self.app._animate_step()
+        
+        # After one step, index should be 1
         self.assertEqual(self.app.current_index, 1)
         self.assertEqual(self.app.sim_time, 0.0)  # premier echantillon traite : t = 0.0
         
@@ -99,9 +103,12 @@ class TestRobotApp(unittest.TestCase):
         Raises: None.
         """
         self.app.on_compute(None)
-        self.app.is_running = True
+        self.app.on_start(None)
         self.app.on_stop(None)
         self.assertFalse(self.app.is_running)
+        # Timer should be stopped
+        # We can check if timer is stopped by trying to start it again or checking internal state if available
+        # For now, just checking is_running is sufficient for the logic
 
     def test_clock_resolution(self):
         """
@@ -147,6 +154,61 @@ class TestRobotApp(unittest.TestCase):
             RobotApp(config_dict=config_no_controls, world=self.mock_world, plan_func=self.mock_plan, traj_func=self.mock_traj)
         
         self.assertIn("'controls'", str(context.exception))
+
+    def test_animate_step_increments_index(self):
+        """
+        Purpose: Verify that _animate_step increments current_index by exactly 1.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.on_compute(None)
+        self.app.is_running = True
+        initial_index = self.app.current_index
+        self.app._animate_step()
+        self.assertEqual(self.app.current_index, initial_index + 1)
+
+    def test_start_stop_leaves_is_running_false(self):
+        """
+        Purpose: Verify that on_start then on_stop leaves is_running as False.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.on_compute(None)
+        self.app.on_start(None)
+        self.assertTrue(self.app.is_running)
+        self.app.on_stop(None)
+        self.assertFalse(self.app.is_running)
+
+    def test_finished_trajectory_stops_running(self):
+        """
+        Purpose: Verify that after the last sample, is_running is False.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        self.app.on_compute(None)
+        self.app.is_running = True
+        # Simulate reaching the end
+        self.app.current_index = len(self.app.trajectory)
+        self.app._animate_step()
+        self.assertFalse(self.app.is_running)
+
+    def test_start_before_compute_does_not_start_animation(self):
+        """
+        Purpose: Verify that on_start before compute does not start animation.
+        Inputs: None.
+        Outputs: None.
+        Raises: None.
+        """
+        # trajectory is None initially
+        self.assertIsNone(self.app.trajectory)
+        self.app.on_start(None)
+        self.assertFalse(self.app.is_running)
+        # Check that an error message was displayed
+        texts = [t.get_text() for t in self.app.ax_map.texts]
+        self.assertTrue(any("Compute a path first" in t for t in texts))
 
 if __name__ == '__main__':
     unittest.main()

@@ -3,6 +3,7 @@ import os
 import math
 import matplotlib.pyplot as plt
 import matplotlib.widgets as widgets
+import matplotlib.animation as animation
 from world import World
 from planner import plan_path
 from arcs import build_trajectory
@@ -52,6 +53,11 @@ class RobotApp:
         self.current_index = 0
         
         self.fig.canvas.mpl_connect('resize_event', self._on_resize)
+        
+        # Setup timer for animation
+        frame_interval_ms = self.config['time']['frame_interval_ms']
+        self.timer = self.fig.canvas.new_timer(interval=frame_interval_ms)
+        self.timer.add_callback(self._animate_step)
 
     def _setup_controls(self):
         """
@@ -165,7 +171,7 @@ class RobotApp:
             return
 
         self.is_running = True
-        self._animate_step()
+        self.timer.start()
 
     def on_stop(self, event):
         """
@@ -175,6 +181,7 @@ class RobotApp:
         Raises: None.
         """
         self.is_running = False
+        self.timer.stop()
         self._show_info("Stopped.")
 
     def _animate_step(self):
@@ -189,6 +196,7 @@ class RobotApp:
 
         if self.current_index >= len(self.trajectory):
             self.is_running = False
+            self.timer.stop()
             self._show_info("Finished.")
             return
 
