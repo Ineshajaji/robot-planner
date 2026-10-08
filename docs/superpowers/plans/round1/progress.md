@@ -24,3 +24,5 @@
 ## plan4.md
 - [x] render_map.py : _on_resize garde les limites de toute la grille et l'aspect carre
 - [x] tests/test_render_map.py : redimensionnement apres un chemin, et sans chemin
+- [x] tests pass
+- [ ] audit: remove hardcoded robot vertices and color fallback in render_map.py
