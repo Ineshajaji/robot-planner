@@ -12,6 +12,9 @@
 - [x] app.py : minuteur matplotlib, un echantillon par appel, sans recursion ni pause
 - [x] config.json : time.frame_interval_ms
 - [x] tests/test_app.py : un pas, start/stop, fin de trajectoire, start avant compute
+- [x] tests pass
+- [ ] audit: remove hardcoded heading fallback in app.py
+- [ ] audit: add failure path tests for animation in test_app.py
 
 ## plan3.md
 - [ ] tests/test_arcs.py : arc (43,11)->(11,43) en collision alors que le segment droit est libre
