@@ -5,6 +5,8 @@
 - [x] config.json : rectangles des controles, lus avec des cles explicites
 - [x] tests/test_app.py : test de construction et test d'echec sur cle absente
 
+- [x] tests/test_app.py : mock du monde, noms r_dot/angle_dot, verifications reelles (corrige a la main)
+
 ## plan2.md
 - [ ] app.py : minuteur matplotlib, un echantillon par appel, sans recursion ni pause
 - [ ] config.json : time.frame_interval_ms
